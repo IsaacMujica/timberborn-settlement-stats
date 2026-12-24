@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Optional Mod Settings page. Shipped as a .bin so the game's mod loader never scans it; loaded by
+       OptionalModSettings only when Mod Settings is installed. ModSettings and game DLLs are referenced
+       in place (Private=false); nothing is copied into this repo or the package. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.6.0.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>TimberbornSettlementStats.ModSettings</AssemblyName>
+    <!-- No path of the build PC in the DLL. The repo folder, because the build's obj folder is outside this one. -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))=/src</PathMap>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <GameReference Include="Bindito.Core;Timberborn.Modding;Timberborn.SettingsSystem;UnityEngine.CoreModule" />
+    <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="ModSettings.Core;ModSettings.Common" HintPath="$(ModSettingsDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="TimberbornSettlementStats" HintPath="$(SettlementStatsAssembly)" Private="false" />
+  </ItemGroup>
+</Project>

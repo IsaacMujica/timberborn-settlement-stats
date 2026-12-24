@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game and Harmony DLLs are referenced in place (Private=false); nothing from the game is copied into this repo or the package. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.6.0.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>TimberbornSettlementStats</RootNamespace>
+    <AssemblyName>TimberbornSettlementStats</AssemblyName>
+    <!-- No path of the build PC in the DLL. -->
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextCoreTextEngineModule;Timberborn.ModManagerScene;Timberborn.SingletonSystem;Timberborn.BatchControl;Timberborn.GoodStatisticsBatchControl;Timberborn.GoodsSampling;Timberborn.Characters;Timberborn.Goods;Timberborn.InventorySystem;Timberborn.GameDistricts;Timberborn.EntitySystem;Timberborn.BaseComponentSystem;Timberborn.CoreUI;Timberborn.Common;Timberborn.Localization;Timberborn.LocalizationSerialization;Timberborn.BlueprintSystem;Timberborn.ResourceCountingSystem;Timberborn.TickSystem;Timberborn.Buildings;Timberborn.StatusSystem;Timberborn.WorkSystem;Timberborn.AssetSystem;Timberborn.BlockSystem;Timberborn.TooltipSystem;Timberborn.Workshops;Timberborn.InventorySystemUI;System.Collections.Immutable;Timberborn.GoodsUI;UnityEngine.TextRenderingModule;Timberborn.DropdownSystem;Timberborn.TemplateCollectionSystem;Timberborn.MechanicalSystem;Timberborn.TimeSystem;Timberborn.ToolSystem;Timberborn.SelectionSystem;Timberborn.Automation;Timberborn.AutomationBuildings;Timberborn.EntityPanelSystem" />
+    <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(TimberbornHarmonyDirectory)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

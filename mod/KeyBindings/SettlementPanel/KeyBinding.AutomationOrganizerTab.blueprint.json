@@ -1,0 +1,10 @@
+{
+  "KeyBindingSpec": {
+    "Id": "AutomationOrganizerTab",
+    "GroupId": "SettlementPanel",
+    "LocKey": "KeyBinding.AutomationOrganizerTab",
+    "Order": 94,
+    "AllowOtherModifiers": false,
+    "DevModeOnly": false
+  }
+}

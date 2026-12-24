@@ -1,0 +1,88 @@
+ID,Text,Comment
+SettlementStats.GoodFlowTab,Good flow,Tab name in the Manage settlement window
+KeyBinding.SettlementStatsGoodFlowTab,Good flow tab,Key binding name
+SettlementStats.FilterPlaceholder,Filter goods,Text filter hint
+SettlementStats.HideIdle,Hide idle,Toggle that hides goods with no stock and no activity
+SettlementStats.Holds,stores,Role of a building that takes and gives a good
+SettlementStats.Consumes,consumes,Role of a building that only takes a good
+SettlementStats.Supplies,supplies,Role of a building that only gives a good
+SettlementStats.BuildingFilterPlaceholder,Filter by name / district / status,Building filter hint
+SettlementStats.Paused,Paused,Building filter label
+SettlementStats.Issues,Issues,Building filter label (active status icons)
+SettlementStats.Understaffed,Understaffed,Building filter label
+SettlementStats.Sort,Sort,Building sort label
+SettlementStats.Any,any,Filter value
+SettlementStats.Yes,show,Filter value (only rows that match)
+SettlementStats.No,hide,Filter value (rows that match are hidden)
+SettlementStats.SortDefault,default,Sort key
+SettlementStats.SortName,name,Sort key
+SettlementStats.SortWorkers,workers,Sort key
+SettlementStats.SortFreeSlots,free slots,Sort key
+SettlementStats.SortCapacity,worker capacity,Sort key
+SettlementStats.SortIssues,issues,Sort key
+SettlementStats.SortDistrict,district,Sort key
+SettlementStats.SortDistance,distance to district center,Sort key (road distance the game shows)
+SettlementStats.SortProductivity,productivity,Sort key (workshop productivity)
+SettlementStats.Ascending,asc,Sort direction
+SettlementStats.Descending,desc,Sort direction
+SettlementStats.RecipesProducedBy,Produced by:,Recipe tooltip section
+SettlementStats.RecipesUsedBy,Used by:,Recipe tooltip section
+SettlementStats.RecipesNone,No recipe makes or uses this good.,Recipe tooltip
+SettlementStats.RecipesFuel,fuel,Recipe tooltip fuel label
+SettlementStats.ExpandAll,expand all,Group toggle (only without TImprove 4 UI)
+SettlementStats.CollapseAll,collapse all,Group toggle (only without TImprove 4 UI)
+SettlementStats.Shown,{0} of {1} shown,Count label
+SettlementStats.ResetFilters,reset filters,Button
+SettlementStats.ClearSearch,Clear the search,Tooltip of the x button
+SettlementStats.SortBy,Sort by,Label
+SettlementStats.Filters,Show,Label before filter controls
+SettlementStats.Search,Search,Search box placeholder
+SettlementStats.FlowSortName,name,Good flow sort key
+SettlementStats.FlowSortInBuildings,in buildings,Good flow sort key
+SettlementStats.FlowSortStockpiled,stockpiled,Good flow sort key
+SettlementStats.FlowSortCarried,carried,Good flow sort key
+SettlementStats.FlowSortProcessing,processing,Good flow sort key
+SettlementStats.FlowSort,Sort,Good flow sort label
+SettlementStats.CollapseSetting,Group +/- buttons,Mod setting name
+SettlementStats.CollapseSettingTooltip,"Whose +/- buttons collapse groups in the Manage settlement window when TImprove 4 UI is installed. Auto: TImprove 4 UI's. Settlement Stats: ours, and TImprove's are hidden there. TImprove 4 UI: TImprove's; without TImprove 4 UI ours are used anyway. Good flow always has ours.",Mod setting tooltip
+SettlementStats.CollapseAuto,Auto,Mod setting value
+SettlementStats.CollapseSettlementStats,Settlement Stats,Mod setting value
+SettlementStats.CollapseTImprove,TImprove 4 UI,Mod setting value
+SettlementStats.PopulationPlaceholder,Filter sections,Population search hint
+SettlementStats.PopulationSort,Sort,Population sort label
+SettlementStats.PopulationSortDefault,default,Population sort key
+SettlementStats.PopulationSortName,name,Population sort key
+SettlementStats.CharacterSearch,Search names or statuses,Population list search hint
+SettlementStats.CharacterGroup,Type,Population group label
+SettlementStats.All,all,Population group filter
+SettlementStats.CharacterEmployment,Employment,Population filter label
+SettlementStats.Employment,Employment,Population employment localization prefix
+SettlementStats.EmploymentAny,any,Population employment filter
+SettlementStats.EmploymentEmployed,employed,Population employment filter
+SettlementStats.EmploymentUnemployed,unemployed workers,Population employment filter
+SettlementStats.EmploymentNonWorker,not a worker,Population employment filter
+SettlementStats.CharacterSortDefault,default,Population list sort
+SettlementStats.CharacterSort,Sort,Population sort localization prefix
+SettlementStats.CharacterSortName,name,Population list sort
+SettlementStats.CharacterSortAge,age,Population list sort
+SettlementStats.CharacterSortIssues,issues,Population list sort
+SettlementStats.PerfSetting,Log performance,Mod setting name
+SettlementStats.PerfSettingTooltip,"Every 10 seconds, write to Player.log how long Settlement Stats' own UI work took on the main thread (count, p50, p95, max in ms). Off by default.",Mod setting tooltip
+PowerStats.Tab,Power stats,Tab name in the Manage settlement window
+KeyBinding.PowerStatsTab,Power stats tab,Key binding name
+SettlementStats.FeatureGoodsFilter,Goods statistics filter,Mod setting name
+SettlementStats.FeatureGoodsFilterTooltip,"Text filter, good-group buttons and hide-idle on the Goods statistics tab. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeatureGoodFlow,Good flow tab,Mod setting name
+SettlementStats.FeatureGoodFlowTooltip,"The Good flow tab: which buildings hold, consume or supply each good. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeatureBuildingFilter,Building tabs filter and sort,Mod setting name
+SettlementStats.FeatureBuildingFilterTooltip,"Filter and sort bar on the building tabs, with Settlement Stats' +/- for their groups. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeaturePopulation,Population filter and sort,Mod setting name
+SettlementStats.FeaturePopulationTooltip,"Search, filters, sort and group +/- on the Population tab. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeatureRecipeTooltips,Recipe tooltips,Mod setting name
+SettlementStats.FeatureRecipeTooltipsTooltip,"Which buildings make and use a good, shown on good icons and building inventory rows. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeaturePower,Power stats tab,Mod setting name
+SettlementStats.FeaturePowerTooltip,"The Power stats tab: production, demand, batteries and networks. Applies the next time a save is loaded. Turn off the separate Power Stats mod: while it is on, its own tab is used.",Mod setting tooltip
+AutomationOrganizer.Tab,Automations,Tab name in the Manage settlement window
+KeyBinding.AutomationOrganizerTab,Automations tab,Key binding name
+SettlementStats.FeatureAutomations,Automations tab,Mod setting name
+SettlementStats.FeatureAutomationsTooltip,"The Automations tab (every automation grouped by what it measures, with move and copy) and the automation tags on building panels. Applies the next time a save is loaded. Turn off the separate Automation Organizer mod: while it is on, its own tab is used.",Mod setting tooltip

@@ -1,0 +1,10 @@
+{
+  "KeyBindingSpec": {
+    "Id": "PowerStatsTab",
+    "GroupId": "SettlementPanel",
+    "LocKey": "KeyBinding.PowerStatsTab",
+    "Order": 93,
+    "AllowOtherModifiers": false,
+    "DevModeOnly": false
+  }
+}

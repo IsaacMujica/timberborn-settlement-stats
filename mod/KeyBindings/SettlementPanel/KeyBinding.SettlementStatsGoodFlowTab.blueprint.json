@@ -1,0 +1,10 @@
+{
+  "KeyBindingSpec": {
+    "Id": "SettlementStatsGoodFlowTab",
+    "GroupId": "SettlementPanel",
+    "LocKey": "KeyBinding.SettlementStatsGoodFlowTab",
+    "Order": 92,
+    "AllowOtherModifiers": false,
+    "DevModeOnly": false
+  }
+}
