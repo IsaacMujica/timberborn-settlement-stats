@@ -97,4 +97,5 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 - Version described: 0.6.0. The version history is in the Workshop page's Change Notes.
 - The code here is the 0.6.0 source with tidied comments and one build setting added, which keeps folder names of the build PC out of the DLL.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
+- Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.
