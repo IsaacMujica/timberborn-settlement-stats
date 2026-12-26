@@ -54,7 +54,7 @@ namespace TimberbornSettlementStats
                 GroupCollapse.BeginScope(Scope);
                 foreach (var group in _groups(tab)) Attach(group);
                 var header = root.Q<VisualElement>("Header");
-                if (header != null) header.Add(CreateBar());
+                if (header != null) header.Add(FilterHandoff.Track(CreateBar()));
                 RequestRefresh();
             }
             catch (Exception error) { Fail(error); }
@@ -117,7 +117,7 @@ namespace TimberbornSettlementStats
 
         internal static void AfterGameVisibility(BatchControlRowGroup group, ref bool anyVisible)
         {
-            if (_failed || !Groups.TryGetValue(group, out _)) return;
+            if (_failed || FilterHandoff.On || !Groups.TryGetValue(group, out _)) return;
             try
             {
                 bool groupMatches = string.IsNullOrEmpty(_state.Group) || _state.Group == Convert.ToString(group.SortingKey);
@@ -141,11 +141,26 @@ namespace TimberbornSettlementStats
 
         internal static void Tick(DistrictCenter district)
         {
-            if (_failed || _tab == null || _root?.panel == null || Time.unscaledTime < _next) return;
+            if (_failed || FilterHandoff.On || _tab == null || _root?.panel == null || Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 1;
             long perf = Perf.Start();
             RefreshNow(district);
             Perf.Stop("characters.refresh", perf);
+        }
+
+        // Better Statistics took over; one game visibility pass, which our postfix now leaves alone.
+        internal static void RestoreRows(DistrictCenter district)
+        {
+            if (_failed || _tab == null || _root?.panel == null) return;
+            try
+            {
+                foreach (var group in _groups(_tab))
+                {
+                    group.Root.style.display = DisplayStyle.Flex;
+                    group.UpdateVisibleRows(_tab.IgnoreDistrictSelection ? null : district);
+                }
+            }
+            catch (Exception error) { Fail(error); }
         }
 
         private static void RefreshNow(DistrictCenter district)

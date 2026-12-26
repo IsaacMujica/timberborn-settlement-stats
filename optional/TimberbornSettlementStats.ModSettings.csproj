@@ -4,7 +4,9 @@
        in place (Private=false); nothing is copied into this repo or the package. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.6.0.0</Version>
+    <Version>0.8.4.0</Version>
+    <!-- No PC folder paths in the shipped DLL. -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))=/src</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <AssemblyName>TimberbornSettlementStats.ModSettings</AssemblyName>

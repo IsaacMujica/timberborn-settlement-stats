@@ -151,6 +151,9 @@ namespace TimberbornSettlementStats
             _initializer.InitializeVisualElement(header);
             _choices.Reset();
             if (_dropdown != null) _dropdownItems.SetItems(_dropdown, _choices);
+            // TImprove 4 UI wraps this tab's group too; AutoCollapseManagementGroups opened it empty.
+            var services = SettlementStatsServices.Instance;
+            if (services != null) TImproveNeutralizer.Watch(header, services.T);
             return header;
         }
 

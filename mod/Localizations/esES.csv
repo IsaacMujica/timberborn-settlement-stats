@@ -1,0 +1,92 @@
+ID,Text,Comment
+SettlementStats.GoodFlowTab,Flujo de bienes,Tab name in the Manage settlement window
+KeyBinding.SettlementStatsGoodFlowTab,Pestaña Flujo de bienes,Key binding name
+SettlementStats.FilterPlaceholder,Filtrar bienes,Text filter hint
+SettlementStats.HideIdle,Ocultar inactivos,Toggle that hides goods with no stock and no activity
+SettlementStats.Holds,almacena,Role of a building that takes and gives a good
+SettlementStats.Consumes,consume,Role of a building that only takes a good
+SettlementStats.Supplies,suministra,Role of a building that only gives a good
+SettlementStats.BuildingFilterPlaceholder,Filtrar por nombre / distrito / estado,Building filter hint
+SettlementStats.Paused,En pausa,Building filter label
+SettlementStats.Issues,Problemas,Building filter label (active status icons)
+SettlementStats.Understaffed,Faltan trabajadores,Building filter label
+SettlementStats.Sort,Ordenar,Building sort label
+SettlementStats.Any,todos,Filter value
+SettlementStats.Yes,mostrar,Filter value (only rows that match)
+SettlementStats.No,ocultar,Filter value (rows that match are hidden)
+SettlementStats.SortDefault,predeterminado,Sort key
+SettlementStats.SortName,nombre,Sort key
+SettlementStats.SortWorkers,trabajadores,Sort key
+SettlementStats.SortFreeSlots,puestos libres,Sort key
+SettlementStats.SortCapacity,capacidad de trabajadores,Sort key
+SettlementStats.SortIssues,problemas,Sort key
+SettlementStats.SortDistrict,distrito,Sort key
+SettlementStats.SortDistance,distancia al centro de distrito,Sort key (road distance the game shows)
+SettlementStats.SortProductivity,productividad,Sort key (workshop productivity)
+SettlementStats.Ascending,asc,Sort direction
+SettlementStats.Descending,desc,Sort direction
+SettlementStats.RecipesProducedBy,Producido por:,Recipe tooltip section
+SettlementStats.RecipesUsedBy,Usado por:,Recipe tooltip section
+SettlementStats.RecipesNone,Ninguna receta produce ni usa este bien.,Recipe tooltip
+SettlementStats.RecipesFuel,combustible,Recipe tooltip fuel label
+SettlementStats.ExpandAll,expandir todo,Group toggle (only without TImprove 4 UI)
+SettlementStats.CollapseAll,contraer todo,Group toggle (only without TImprove 4 UI)
+SettlementStats.Shown,{0} de {1} mostrados,Count label
+SettlementStats.ResetFilters,restablecer filtros,Button
+SettlementStats.ClearSearch,Borrar la búsqueda,Tooltip of the x button
+SettlementStats.SortBy,Ordenar por,Label
+SettlementStats.Filters,Mostrar,Label before filter controls
+SettlementStats.Search,Buscar,Search box placeholder
+SettlementStats.FlowSortName,nombre,Good flow sort key
+SettlementStats.FlowSortInBuildings,en edificios,Good flow sort key
+SettlementStats.FlowSortStockpiled,almacenado,Good flow sort key
+SettlementStats.FlowSortCarried,transportado,Good flow sort key
+SettlementStats.FlowSortProcessing,en proceso,Good flow sort key
+SettlementStats.FlowSort,Ordenar,Good flow sort label
+SettlementStats.CollapseSetting,Botones +/- de los grupos,Mod setting name
+SettlementStats.CollapseSettingTooltip,"Qué botones +/- contraen los grupos de la ventana Gestionar asentamiento cuando TImprove 4 UI está instalado. Auto: los de TImprove 4 UI. Settlement Stats: los nuestros, y ahí se ocultan los de TImprove. TImprove 4 UI: los de TImprove; sin TImprove 4 UI se usan los nuestros de todos modos. Flujo de bienes siempre usa los nuestros.",Mod setting tooltip
+SettlementStats.CollapseAuto,Auto,Mod setting value
+SettlementStats.CollapseSettlementStats,Settlement Stats,Mod setting value
+SettlementStats.CollapseTImprove,TImprove 4 UI,Mod setting value
+SettlementStats.PopulationPlaceholder,Filtrar secciones,Population search hint
+SettlementStats.PopulationSort,Ordenar,Population sort label
+SettlementStats.PopulationSortDefault,predeterminado,Population sort key
+SettlementStats.PopulationSortName,nombre,Population sort key
+SettlementStats.CharacterSearch,Buscar nombres o estados,Population list search hint
+SettlementStats.CharacterGroup,Tipo,Population group label
+SettlementStats.All,todos,Population group filter
+SettlementStats.CharacterEmployment,Empleo,Population filter label
+SettlementStats.Employment,Empleo,Population employment localization prefix
+SettlementStats.EmploymentAny,todos,Population employment filter
+SettlementStats.EmploymentEmployed,con empleo,Population employment filter
+SettlementStats.EmploymentUnemployed,trabajadores sin empleo,Population employment filter
+SettlementStats.EmploymentNonWorker,no trabaja,Population employment filter
+SettlementStats.CharacterSortDefault,predeterminado,Population list sort
+SettlementStats.CharacterSort,Ordenar,Population sort localization prefix
+SettlementStats.CharacterSortName,nombre,Population list sort
+SettlementStats.CharacterSortAge,edad,Population list sort
+SettlementStats.CharacterSortIssues,problemas,Population list sort
+SettlementStats.PerfSetting,Registrar rendimiento,Mod setting name
+SettlementStats.PerfSettingTooltip,"Cada 10 segundos, escribe en Player.log cuánto tardó el trabajo de interfaz propio de Settlement Stats en el hilo principal (cantidad, p50, p95, máximo en ms). Desactivado por defecto.",Mod setting tooltip
+PowerStats.Tab,Estadísticas de energía,Tab name in the Manage settlement window
+KeyBinding.PowerStatsTab,Pestaña Estadísticas de energía,Key binding name
+SettlementStats.FeatureGoodsFilter,Filtro de estadísticas de bienes,Mod setting name
+SettlementStats.FeatureGoodsFilterTooltip,"Filtro de texto, botones de grupos de bienes y ocultar inactivos en la pestaña de estadísticas de bienes. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeatureGoodFlow,Pestaña Flujo de bienes,Mod setting name
+SettlementStats.FeatureGoodFlowTooltip,"La pestaña Flujo de bienes: qué edificios almacenan, consumen o suministran cada bien. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeatureBuildingFilter,Filtro y orden de las pestañas de edificios,Mod setting name
+SettlementStats.FeatureBuildingFilterTooltip,"Barra de filtro y orden en las pestañas de edificios, con los +/- de Settlement Stats para sus grupos. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeaturePopulation,Filtro y orden de población,Mod setting name
+SettlementStats.FeaturePopulationTooltip,"Búsqueda, filtros, orden y +/- de grupos en la pestaña de población. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeatureRecipeTooltips,Información de recetas,Mod setting name
+SettlementStats.FeatureRecipeTooltipsTooltip,"Qué edificios producen y usan un bien, en los iconos de bienes y en las filas de inventario de los edificios. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeaturePower,Pestaña Estadísticas de energía,Mod setting name
+SettlementStats.FeaturePowerTooltip,"La pestaña Estadísticas de energía: producción, demanda, baterías y redes. Se aplica la próxima vez que se cargue una partida. Desactiva el mod Power Stats por separado: mientras esté activo, se usa su propia pestaña.",Mod setting tooltip
+AutomationOrganizer.Tab,Automatizaciones,Tab name in the Manage settlement window
+KeyBinding.AutomationOrganizerTab,Pestaña Automatizaciones,Key binding name
+SettlementStats.FeatureAutomations,Pestaña Automatizaciones,Mod setting name
+SettlementStats.FeatureAutomationsTooltip,"La pestaña Automatizaciones (cada automatización agrupada por lo que mide, con mover y copiar) y las etiquetas de automatización en los paneles de los edificios. Se aplica la próxima vez que se cargue una partida. Desactiva el mod Automation Organizer por separado: mientras esté activo, se usa su propia pestaña.",Mod setting tooltip
+SettlementStats.KnowledgeTab,Conocimiento,Tab name in the Manage settlement window
+KeyBinding.KnowledgeStatsTab,Pestaña Conocimiento,Key binding name
+SettlementStats.FeatureKnowledge,Pestaña Conocimiento (Beaver Library),Mod setting name
+SettlementStats.FeatureKnowledgeTooltip,"La pestaña Conocimiento: niveles de oficio, estadísticas, castores Keystone, estudio en la biblioteca y días de escuela del mod Beaver Library. Solo se muestra mientras Beaver Library está activo. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip

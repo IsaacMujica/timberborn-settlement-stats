@@ -15,6 +15,8 @@ namespace TimberbornSettlementStats
         private static readonly GoodFilterBook<VisualElement> Book = new GoodFilterBook<VisualElement>();
         private static readonly Action<VisualElement, bool> SetVisible =
             (element, visible) => element.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        // while Better Statistics filters this tab, every item and group shown.
+        private static readonly Action<VisualElement, bool> ShowAll = (element, _) => element.style.display = DisplayStyle.Flex;
 
         internal static string Text => Book.Text;
         internal static bool HideIdle => Book.HideIdle;
@@ -65,7 +67,7 @@ namespace TimberbornSettlementStats
         internal static void Apply()
         {
             long perf = Perf.Start();
-            Book.Apply(SetVisible, OwnerOf);
+            Book.Apply(FilterHandoff.On ? ShowAll : SetVisible, OwnerOf);
             Perf.Stop("goods.filter", perf);
             CountChanged?.Invoke(Book.VisibleItemCount, Book.ItemCount);
         }
@@ -134,9 +136,10 @@ namespace TimberbornSettlementStats
         private static void Postfix(VisualElement __result)
         {
             var services = SettlementStatsServices.Instance;
+            FilterHandoff.Read();
             GoodStatisticsFilter.BeginRebuild();
             if (__result == null || services == null || !Features.On(Feature.GoodsFilter)) return;
-            __result.Add(services.CreateGoodStatisticsFilterBar());
+            __result.Add(FilterHandoff.Track(services.CreateGoodStatisticsFilterBar()));
         }
     }
 }

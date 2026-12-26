@@ -3,7 +3,7 @@ using System;
 namespace TimberbornSettlementStats
 {
     // One switch per statistic. The order is the Mod Settings page order; ids are its setting keys.
-    public enum Feature { GoodsFilter, GoodFlow, BuildingFilter, Population, RecipeTooltips, Power, Automations }
+    public enum Feature { GoodsFilter, GoodFlow, BuildingFilter, Population, RecipeTooltips, Power, Automations, Knowledge }
 
     // Which statistics are on. The optional Mod Settings page writes Wanted (main menu and in game);
     // loading a save snapshots it into Active, so one game session never runs half of a feature

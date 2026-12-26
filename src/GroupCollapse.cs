@@ -67,17 +67,18 @@ namespace TimberbornSettlementStats
 
         // The provider setting applies at once, without reopening Manage settlement. Every
         // button is created whatever the provider and only shown while its provider is active.
-        private static void Reapply()
+        internal static void Reapply()
         {
             BarButtons.RemoveAll(b => b.button.panel == null);
             foreach (var (button, always) in BarButtons) Show(button, always);
+            // entries of a closed (cached) tab stay listed until BeginScope rebuilds it, so a tab
+            // shown again keeps the new provider and still answers "expand all" / "collapse all".
             foreach (var list in Scopes.Values)
             {
-                list.RemoveAll(e => e.Button.panel == null);
                 foreach (var entry in list)
                 {
                     Show(entry.Button, entry.Always);
-                    entry.Apply?.Invoke();
+                    if (entry.Button.panel != null) entry.Apply?.Invoke();
                 }
             }
             // Open tabs re-run their row visibility with the new provider.
@@ -125,7 +126,8 @@ namespace TimberbornSettlementStats
         }
 
         // Ours are used unless TImprove 4 UI is loaded and the choice is Auto or TImprove 4 UI.
-        internal static bool Active => Choose(TImproveLoaded, _mode);
+        // off while Better Statistics handles the game's tabs (our own tabs pass always: true).
+        internal static bool Active => !FilterHandoff.On && Choose(TImproveLoaded, _mode);
 
         // Hide TImprove's own +/- in the Manage settlement window (ours replace them).
         internal static bool NeutralizeTImprove => TImproveLoaded && _mode == CollapseMode.SettlementStats;
@@ -159,6 +161,7 @@ namespace TimberbornSettlementStats
             var entry = new Entry { Key = key, Apply = apply, Always = always };
             entry.Button = new Button { text = Symbol(key), name = ButtonName };
             Show(entry.Button, always);
+            entry.Button.RegisterCallback<AttachToPanelEvent>(_ => Show(entry.Button, always));
             entry.Button.style.width = 22;
             entry.Button.style.height = 20;
             entry.Button.style.marginLeft = 4; // was set by SetChipState before
@@ -248,6 +251,12 @@ namespace TimberbornSettlementStats
                 var button = UiParts.ActionButton(t(collapse ? "SettlementStats.CollapseAll" : "SettlementStats.ExpandAll"), null);
                 Show(button, always);
                 BarButtons.Add((button, always));
+                // Reapply drops bar buttons of a closed tab; a tab shown again lists them again.
+                button.RegisterCallback<AttachToPanelEvent>(_ =>
+                {
+                    if (!BarButtons.Contains((button, always))) BarButtons.Add((button, always));
+                    Show(button, always);
+                });
                 button.clicked += () => SetAll(scope, collapse);
                 bar.Add(button);
             }
@@ -311,8 +320,26 @@ namespace TimberbornSettlementStats
                 // The player switched back to TImprove's buttons: show what we hid.
                 _dirty = true;
                 if (Hidden.Count == 0) return;
-                foreach (var hidden in Hidden) hidden.style.display = DisplayStyle.Flex;
+                // clear our inline style and let each panel's own SetExpand pick which of its
+                // +/- shows; setting both to Flex showed "+" and "-" together.
+                foreach (var hidden in Hidden) hidden.style.display = StyleKeyword.Null;
                 Hidden.Clear();
+                try
+                {
+                    // Detached panels too: a cached tab shown again must not keep both buttons.
+                    if (_setExpand != null && _expandProperty != null)
+                    {
+                        foreach (var panel in Panels)
+                        {
+                            if (_expandProperty.GetValue(panel) is bool open) _setExpand.Invoke(panel, new object[] { open });
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    _failed = true;
+                    UnityEngine.Debug.LogWarning(SettlementStatsModStarter.LogPrefix + "Could not restore TImprove 4 UI's +/- buttons. " + e);
+                }
                 return;
             }
             long started = Perf.Start();

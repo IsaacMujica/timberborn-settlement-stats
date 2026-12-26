@@ -86,3 +86,7 @@ AutomationOrganizer.Tab,Automations,Tab name in the Manage settlement window
 KeyBinding.AutomationOrganizerTab,Automations tab,Key binding name
 SettlementStats.FeatureAutomations,Automations tab,Mod setting name
 SettlementStats.FeatureAutomationsTooltip,"The Automations tab (every automation grouped by what it measures, with move and copy) and the automation tags on building panels. Applies the next time a save is loaded. Turn off the separate Automation Organizer mod: while it is on, its own tab is used.",Mod setting tooltip
+SettlementStats.KnowledgeTab,Knowledge,Tab name in the Manage settlement window
+KeyBinding.KnowledgeStatsTab,Knowledge tab,Key binding name
+SettlementStats.FeatureKnowledge,Knowledge tab (Beaver Library),Mod setting name
+SettlementStats.FeatureKnowledgeTooltip,"The Knowledge tab: job levels, stats, Keystone beavers, Library study and school days from the Beaver Library mod. Shown only while Beaver Library is on. Applies the next time a save is loaded.",Mod setting tooltip

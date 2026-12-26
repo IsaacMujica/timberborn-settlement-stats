@@ -62,7 +62,7 @@ namespace TimberbornSettlementStats
             {
                 _root = root;
                 GroupCollapse.BeginScope(Scope);
-                header.Add(CreateBar(services));
+                header.Add(FilterHandoff.Track(CreateBar(services)));
                 Refresh();
             }
             catch (Exception e)
@@ -106,7 +106,7 @@ namespace TimberbornSettlementStats
 
         internal static void Tick()
         {
-            if (_failed || _root == null || _root.panel == null || Time.unscaledTime < _next) return;
+            if (_failed || FilterHandoff.On || _root == null || _root.panel == null || Time.unscaledTime < _next) return;
             Refresh();
         }
 
@@ -120,9 +120,15 @@ namespace TimberbornSettlementStats
             Perf.Stop("population-graphs.refresh", perf);
         }
 
+        // Better Statistics took over; sections hidden by our search come back.
+        internal static void ShowAll()
+        {
+            foreach (var section in Sections) section.style.display = DisplayStyle.Flex;
+        }
+
         private static void RefreshCore()
         {
-            if (_failed || _root == null) return;
+            if (_failed || FilterHandoff.On || _root == null) return;
             _next = Time.unscaledTime + 1f;
             try
             {

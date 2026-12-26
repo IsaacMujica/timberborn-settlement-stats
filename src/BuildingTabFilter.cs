@@ -47,6 +47,9 @@ namespace TimberbornSettlementStats
         private static VisualElement _activeRoot;
         private static BuildingFilterState _activeState;
         private static float _nextRefresh;
+        // the game shows a cached tab again without GetContent, so the tab on screen is found here.
+        private static readonly Dictionary<string, (BatchControlTab tab, VisualElement root)> Built =
+            new Dictionary<string, (BatchControlTab, VisualElement)>(StringComparer.Ordinal);
 
         private static bool Ready()
         {
@@ -79,6 +82,7 @@ namespace TimberbornSettlementStats
         internal static void Reset()
         {
             States.Clear();
+            Built.Clear();
             _activeTab = null;
             _activeRoot = null;
             _activeState = null;
@@ -103,9 +107,10 @@ namespace TimberbornSettlementStats
                 _activeTab = tab;
                 _activeRoot = root;
                 _activeState = state;
+                Built[key] = (tab, root);
                 var tabHeader = root.Q<VisualElement>("Header");
                 var services = SettlementStatsServices.Instance;
-                if (tabHeader != null && services != null) tabHeader.Add(services.CreateBuildingFilterBar(state, RequestRefresh, key));
+                if (tabHeader != null && services != null) tabHeader.Add(FilterHandoff.Track(services.CreateBuildingFilterBar(state, RequestRefresh, key)));
                 RequestRefresh();
             }
             catch (Exception exception)
@@ -133,7 +138,7 @@ namespace TimberbornSettlementStats
         // UpdateVisibleRows postfix: re-apply our filter after the game's own visibility pass.
         internal static void AfterGameVisibility(BatchControlRowGroup group, ref bool anyVisible)
         {
-            if (_disabled || !GroupStates.TryGetValue(group, out var state)) return;
+            if (_disabled || FilterHandoff.On || !GroupStates.TryGetValue(group, out var state)) return;
             try
             {
                 if (state.FiltersNothing)
@@ -179,13 +184,32 @@ namespace TimberbornSettlementStats
         // and only while a building tab with our bar is on screen.
         internal static void Tick(DistrictCenter selectedDistrict)
         {
-            if (_disabled || _activeTab == null) return;
-            if (_activeRoot == null || _activeRoot.panel == null) return;
+            if (_disabled || FilterHandoff.On || _activeTab == null) return;
+            if (_activeRoot == null || _activeRoot.panel == null)
+            {
+                // A tab built earlier may be on screen again (seen in game: Housing after Workplaces).
+                if (!SwitchToShownTab()) return;
+            }
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + RefreshSeconds;
             long perf = Perf.Start();
             RefreshNow(selectedDistrict);
             Perf.Stop("buildings.refresh", perf);
+        }
+
+        private static bool SwitchToShownTab()
+        {
+            foreach (var pair in Built)
+            {
+                var (tab, root) = pair.Value;
+                if (root == null || root.panel == null || !States.TryGetValue(pair.Key, out var state)) continue;
+                _activeTab = tab;
+                _activeRoot = root;
+                _activeState = state;
+                _nextRefresh = 0f;
+                return true;
+            }
+            return false;
         }
 
         private static void RefreshNow(DistrictCenter selectedDistrict)
@@ -210,6 +234,26 @@ namespace TimberbornSettlementStats
             catch (Exception exception)
             {
                 Disable("refresh failed", exception);
+            }
+        }
+
+        // Better Statistics took over; one game visibility pass, which our postfix now leaves alone.
+        internal static void RestoreRows(DistrictCenter selectedDistrict)
+        {
+            if (_disabled || _activeTab == null) return;
+            if ((_activeRoot == null || _activeRoot.panel == null) && !SwitchToShownTab()) return;
+            try
+            {
+                var district = _activeTab.IgnoreDistrictSelection ? null : selectedDistrict;
+                foreach (var group in _tabGroups(_activeTab))
+                {
+                    group.Root.style.display = DisplayStyle.Flex;
+                    group.UpdateVisibleRows(district);
+                }
+            }
+            catch (Exception exception)
+            {
+                Disable("restore failed", exception);
             }
         }
 
@@ -336,6 +380,7 @@ namespace TimberbornSettlementStats
         private static void Postfix(BatchControlTab __instance, VisualElement __result)
         {
             TImproveNeutralizer.MarkDirty();
+            FilterHandoff.Read();
             if (Features.On(Feature.BuildingFilter)) BuildingTabFilter.OnContent(__instance, __result);
             if (!Features.On(Feature.Population)) return;
             PopulationTabFilter.OnContent(__instance, __result);

@@ -221,6 +221,9 @@ namespace TimberbornAutomationOrganizer
             _choices.Reset();
             if (_dropdown != null) _dropdownItems.SetItems(_dropdown, _choices);
             foreach (var d in _viewDropdowns) if (d.Dropdown != null) _dropdownItems.SetItems(d.Dropdown, d.Choices);
+            // TImprove 4 UI wraps this tab's group too; AutoCollapseManagementGroups opened it empty.
+            var services = SettlementStatsServices.Instance;
+            if (services != null) TImproveNeutralizer.Watch(header, services.T);
             return header;
         }
 

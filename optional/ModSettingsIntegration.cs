@@ -38,6 +38,7 @@ namespace TimberbornSettlementStats.ModSettingsIntegration
         public ModSetting<bool> ShowRecipeTooltips { get; } = Toggle(Feature.RecipeTooltips);
         public ModSetting<bool> ShowPower { get; } = Toggle(Feature.Power);
         public ModSetting<bool> ShowAutomations { get; } = Toggle(Feature.Automations);
+        public ModSetting<bool> ShowKnowledge { get; } = Toggle(Feature.Knowledge);
 
         public LimitedStringModSetting CollapseButtons { get; }
 
@@ -62,6 +63,7 @@ namespace TimberbornSettlementStats.ModSettingsIntegration
             Follow(ShowRecipeTooltips, Feature.RecipeTooltips);
             Follow(ShowPower, Feature.Power);
             Follow(ShowAutomations, Feature.Automations);
+            Follow(ShowKnowledge, Feature.Knowledge);
             Apply();
             CollapseButtons.ValueChanged += (_, _) => Apply();
             Perf.Enabled = LogPerformance.Value;

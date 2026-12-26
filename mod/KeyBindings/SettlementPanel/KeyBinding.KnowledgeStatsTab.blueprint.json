@@ -1,0 +1,10 @@
+{
+  "KeyBindingSpec": {
+    "Id": "KnowledgeStatsTab",
+    "GroupId": "SettlementPanel",
+    "LocKey": "KeyBinding.KnowledgeStatsTab",
+    "Order": 95,
+    "AllowOtherModifiers": false,
+    "DevModeOnly": false
+  }
+}

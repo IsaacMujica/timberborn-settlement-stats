@@ -18,13 +18,17 @@ Settlement Stats is a Timberborn mod that gets more out of the game's Manage set
 
 - Timberborn 1.1.2.9 or newer
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=3284904751) 2.4.1 or newer
+- [Better Statistics](https://steamcommunity.com/sharedfiles/filedetails/?id=3863612334) 0.3.1.0 or newer
 - Optional: [Mod Settings](https://steamcommunity.com/sharedfiles/filedetails/?id=3283831040) 1.1.1 or newer, for the switches
 
 It is safe to add to or remove from an existing save, because it changes nothing in your saves.
 
 ## How it works
 
-This describes version 0.6.0.
+This describes version 0.8.4.
+
+### Who holds the filters
+Better Statistics gives the Manage settlement window one shared filter section. While that section is on, it holds the search and filters of the game's own tabs: Goods statistics, the building tabs and Population. Settlement Stats keeps its own filters as a backup. They come back when the filters of Better Statistics are off or the mod is missing. The Good flow, Power stats and Automations tabs always use Settlement Stats' own controls.
 
 ### Goods statistics
 A text filter, buttons for each group of goods, and a switch that hides idle goods.
@@ -56,7 +60,8 @@ Every automation, grouped by what it measures, with tags in the building panel a
 With Mod Settings installed:
 
 - An on/off switch for each feature above. All are on by default, and a change applies the next time a save is loaded.
-- **Group +/- buttons:** Auto (TImprove 4 UI's buttons when it is installed, otherwise ours), Settlement Stats, or TImprove 4 UI.
+- **Knowledge tab (Beaver Library):** on by default. The tab only appears while the Beaver Library mod is loaded, so without that mod the switch does nothing.
+- **Group +/- buttons:** Auto (TImprove 4 UI's buttons when it is installed, otherwise ours), Settlement Stats, or TImprove 4 UI. A change applies at once.
 - **Log performance:** writes the time each part takes to `Player.log`. Off by default.
 
 Without Mod Settings, every feature is on and the +/- choice is Auto.
@@ -69,7 +74,7 @@ Without Mod Settings, every feature is on and the +/- choice is Auto.
 
 ## Known limits
 
-- English text only.
+- English and Spanish text. Some header and help lines in the tabs are still English in the Spanish version.
 - Tested mainly on one large Folktails save.
 
 ## Build it yourself
@@ -94,8 +99,8 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.6.0. The version history is in the Workshop page's Change Notes.
-- The code here is the 0.6.0 source with tidied comments and one build setting added, which keeps folder names of the build PC out of the DLL.
+- Version described: 0.8.4. The version history is in the Workshop page's Change Notes.
+- The code here is the 0.8.4 source with tidied comments.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

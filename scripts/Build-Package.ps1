@@ -6,7 +6,9 @@ param(
     [string]$GamePath,
     [string]$HarmonyPath,
     # Mod Settings (eMka) Scripts folder, for the optional settings page; skipped when absent.
-    [string]$ModSettingsPath
+    [string]$ModSettingsPath,
+    # Built Beaver Library (BeaverLibrary.dll) to check the Knowledge tab's reflected API against; skipped when absent.
+    [string]$BeaverLibraryPath
 )
 
 Set-StrictMode -Version Latest
@@ -89,6 +91,11 @@ $powerIcon = [IO.File]::ReadAllBytes((Join-Path $package 'Sprites/BatchControl/P
 if ($powerIcon.Length -lt 24 -or [Text.Encoding]::ASCII.GetString($powerIcon, 1, 3) -ne 'PNG' -or
     [BitConverter]::ToInt32([byte[]]($powerIcon[19..16]), 0) -ne 64) { throw 'Power tab icon is not a 64x64 PNG.' }
 $null = Get-Content -LiteralPath (Join-Path $package 'Sprites/BatchControl/PowerStats.png.meta.json') -Raw | ConvertFrom-Json
+$knowledgeBinding = (Get-Content -LiteralPath (Join-Path $package 'KeyBindings/SettlementPanel/KeyBinding.KnowledgeStatsTab.blueprint.json') -Raw | ConvertFrom-Json).KeyBindingSpec
+$knowledgeIcon = [IO.File]::ReadAllBytes((Join-Path $package 'Sprites/BatchControl/KnowledgeStats.png'))
+if ($knowledgeIcon.Length -lt 24 -or [Text.Encoding]::ASCII.GetString($knowledgeIcon, 1, 3) -ne 'PNG' -or
+    [BitConverter]::ToInt32([byte[]]($knowledgeIcon[19..16]), 0) -ne 64) { throw 'Knowledge tab icon is not a 64x64 PNG.' }
+$null = Get-Content -LiteralPath (Join-Path $package 'Sprites/BatchControl/KnowledgeStats.png.meta.json') -Raw | ConvertFrom-Json
 $aoBinding = (Get-Content -LiteralPath (Join-Path $package 'KeyBindings/SettlementPanel/KeyBinding.AutomationOrganizerTab.blueprint.json') -Raw | ConvertFrom-Json).KeyBindingSpec
 $null = Get-Content -LiteralPath (Join-Path $package 'Sprites/BatchControl/AutomationOrganizer.png.meta.json') -Raw | ConvertFrom-Json
 # Regression: a BatchControlRow root must never be one of its own items' roots (the game
@@ -102,6 +109,9 @@ $locIds = @($loc | ForEach-Object ID)
 foreach ($id in $literalKeys) {
     if ($id -notin $locIds) { throw "Missing localization key: $id" }
 }
+# the Spanish file has exactly the English keys.
+$esIds = @(Import-Csv -LiteralPath (Join-Path $package 'Localizations/esES.csv') | ForEach-Object ID)
+if (Compare-Object $locIds $esIds) { throw 'esES.csv and enUS.csv have different keys.' }
 
 # Load the mod and the game assemblies into an isolated context: proves every referenced
 # game type and Harmony patch target resolves against the installed game build.
@@ -694,6 +704,43 @@ try {
     # per-group +/- keeps its own fixed size).
     $stray = Select-String -Path (Join-Path $root 'src/*.cs') -Pattern 'new Button\b' | Where-Object { $_.Path -notmatch 'UiParts\.cs$|GroupCollapse\.cs$' }
     if ($stray) { throw "Button built outside UiParts: $($stray[0].Filename):$($stray[0].LineNumber)" }
+    $checks++
+    # Knowledge tab (Beaver Library, optional; reflection only, no reference).
+    $declared = [Reflection.BindingFlags]'Public,NonPublic,Static,DeclaredOnly'
+    $kOrder = $mod.GetType('TimberbornSettlementStats.KnowledgeStatsModuleProvider', $true).GetField('TabOrder', $declared).GetRawConstantValue()
+    if ($kOrder -ne $knowledgeBinding.Order -or $kOrder -in @(0..8 + 20, 90, 91, $flowOrder, 93, 94)) { throw "Knowledge tab order $kOrder clashes with another tab, or differs from the key binding." }
+    if (!($loc | Where-Object ID -eq $knowledgeBinding.LocKey)) { throw "Missing localization $($knowledgeBinding.LocKey)." }
+    if ($mod.GetReferencedAssemblies() | Where-Object Name -eq 'BeaverLibrary') { throw 'Settlement Stats must not reference BeaverLibrary.' }
+    $kApi = $mod.GetType('TimberbornSettlementStats.KnowledgeStatsApi', $true)
+    $jobLabel = $kApi.GetMethod('JobLabel', $declared)
+    if ($jobLabel.Invoke($null, @('BL_Schoolhouse.IronTeeth')) -ne 'BL_Schoolhouse (IronTeeth)' -or $jobLabel.Invoke($null, @('General')) -ne 'General') { throw 'Knowledge job labels are wrong.' }
+    $checks++
+    if ($BeaverLibraryPath -and (Test-Path -LiteralPath $BeaverLibraryPath -PathType Leaf)) {
+        if ($kApi.GetMethod('AssemblyLoaded', $declared).Invoke($null, @())) { throw 'BeaverLibrary reported loaded before it was.' }
+        $null = $context.LoadFromAssemblyPath((Resolve-Path -LiteralPath $BeaverLibraryPath).Path)
+        if (!$kApi.GetMethod('AssemblyLoaded', $declared).Invoke($null, @())) { throw 'Loaded BeaverLibrary not found.' }
+        # Every reflected type, property and method of the API v1 must resolve against the real assembly.
+        if (!$kApi.GetMethod('Resolve', $declared).Invoke($null, @())) { throw 'Knowledge statistics API v1 does not resolve against BeaverLibrary.dll.' }
+        $problem = $null
+        $args1 = [object[]]@($problem)
+        if ($null -ne $kApi.GetMethod('Current', $declared).Invoke($null, $args1)) { throw 'Knowledge API returned an instance outside a game.' }
+        if ($args1[0] -notmatch 'no knowledge data') { throw "Unexpected Knowledge API message: $($args1[0])" }
+        # v1.1 (Library 0.8.1+) adds DailyKnowledgeTotals.FreeHoursGained; the tab shows it only when present.
+        $hasHours = $null -ne ($context.Assemblies | Where-Object { $_.GetName().Name -eq 'BeaverLibrary' } | ForEach-Object { $_.GetType('BeaverLibrary.Api.DailyKnowledgeTotals').GetProperty('FreeHoursGained') })
+        $resolvedHours = $null -ne $kApi.GetField('_freeHours', $declared).GetValue($null)
+        if ($hasHours -ne $resolvedHours) { throw "Free hours column: library has it = $hasHours, tab resolved it = $resolvedHours." }
+        $checks++
+    } else {
+        Write-Warning "No Beaver Library DLL given (-BeaverLibraryPath): Knowledge API resolution not checked."
+    }
+    # no folder path of the build PC in shipped DLLs (PathMap); checks ASCII and UTF-16 forms.
+    foreach ($shipped in Get-ChildItem -LiteralPath $package -Recurse -File | Where-Object { $_.Extension -in '.dll', '.bin' }) {
+        $bytes = [IO.File]::ReadAllBytes($shipped.FullName)
+        $text = [Text.Encoding]::ASCII.GetString($bytes) + [Text.Encoding]::Unicode.GetString($bytes)
+        foreach ($form in @($root, $root.Replace('\', '/'))) {
+            if ($text.IndexOf($form, [StringComparison]::OrdinalIgnoreCase) -ge 0) { throw "$($shipped.Name) contains the PC path $form." }
+        }
+    }
     $checks++
 } finally {
     $context.Unload()

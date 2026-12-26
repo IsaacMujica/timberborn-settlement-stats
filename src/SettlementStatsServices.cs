@@ -24,6 +24,7 @@ namespace TimberbornSettlementStats
         {
             Features.Snapshot();
             Bind<SettlementStatsServices>().AsSingleton();
+            Bind<TabBarFit>().AsSingleton();
             if (Features.On(Feature.GoodFlow))
             {
                 Bind<GoodFlowTab>().AsSingleton();
@@ -42,6 +43,12 @@ namespace TimberbornSettlementStats
                 Bind<TimberbornAutomationOrganizer.AutomationTagsFragment>().AsSingleton();
                 MultiBind<Timberborn.EntityPanelSystem.EntityPanelModule>().ToProvider<TimberbornAutomationOrganizer.AutomationPanelModuleProvider>().AsSingleton();
                 MultiBind<BatchControlModule>().ToProvider<TimberbornAutomationOrganizer.AutomationOrganizerModuleProvider>().AsSingleton();
+            }
+            // Beaver Library is optional: no tab (and no reference to it) unless its assembly is loaded.
+            if (Features.On(Feature.Knowledge) && KnowledgeStatsApi.AssemblyLoaded())
+            {
+                Bind<KnowledgeStatsTab>().AsSingleton();
+                MultiBind<BatchControlModule>().ToProvider<KnowledgeStatsModuleProvider>().AsSingleton();
             }
             OptionalModSettings.Install(Install);
         }
@@ -175,8 +182,13 @@ namespace TimberbornSettlementStats
             BuildingTabFilter.Reset();
             PopulationTabFilter.Reset();
             CharacterListFilter.Reset();
+            FilterHandoff.Reset();
             Instance = this;
             _eventBus.Register(this);
+            // tells Better Statistics that this version steps aside on the game's tabs
+            // (id must be "SettlementStats"; a set without tabs shows no switch).
+            if (BetterStatisticsLink.Version >= 2)
+                BetterStatisticsLink.AddFilterSet("SettlementStats", "Settlement Stats", tab => false, tab => null, on => { });
         }
 
         public void Unload()
@@ -186,12 +198,24 @@ namespace TimberbornSettlementStats
             BuildingTabFilter.Reset();
             PopulationTabFilter.Reset();
             CharacterListFilter.Reset();
+            FilterHandoff.Reset();
             if (Instance == this) Instance = null;
         }
 
         // Cheap when idle: returns at once unless a building tab with our bar is on screen.
         public void LateUpdateSingleton()
         {
+            if (FilterHandoff.Update())
+            {
+                GroupCollapse.Reapply();
+                GoodStatisticsFilter.Apply();
+                if (FilterHandoff.On)
+                {
+                    BuildingTabFilter.RestoreRows(_district.SelectedDistrict);
+                    CharacterListFilter.RestoreRows(_district.SelectedDistrict);
+                    PopulationTabFilter.ShowAll();
+                }
+            }
             BuildingTabFilter.Tick(_district.SelectedDistrict);
             PopulationTabFilter.Tick();
             CharacterListFilter.Tick(_district.SelectedDistrict);
