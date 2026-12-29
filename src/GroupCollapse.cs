@@ -307,9 +307,44 @@ namespace TimberbornSettlementStats
             if (!GroupCollapse.TImproveLoaded || bar == null || Watched.TryGetValue(bar, out _)) return;
             Watched.Add(bar, null);
             _labels = new HashSet<string>(StringComparer.Ordinal) { t("LV.T4UI.ExpandAll"), t("LV.T4UI.CollapseAll") };
-            bar.RegisterCallback<AttachToPanelEvent>(_ => _dirty = true);
+            var open = new OpenWindow();
+            OpenOnShow.Add(bar, open);
+            open.Start();
+            bar.RegisterCallback<AttachToPanelEvent>(_ => { _dirty = true; open.Start(); });
             bar.schedule.Execute(() => Step(bar)).Every(16);
             _dirty = true;
+        }
+
+        // With TImprove's own buttons (Auto or TImprove mode), its auto-collapse folded our
+        // tabs' panels each time a tab was shown. For a short time after our tab is shown, open any
+        // folded panel once per check; TImprove's +/- buttons stay, so the player can still fold them.
+        private const float OpenSeconds = 0.6f;
+        private const float OpenCheckSeconds = 0.15f;
+        private sealed class OpenWindow
+        {
+            internal float Until, Next;
+            internal void Start() { Until = UnityEngine.Time.unscaledTime + OpenSeconds; Next = 0; }
+        }
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, OpenWindow> OpenOnShow =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<VisualElement, OpenWindow>();
+
+        private static void OpenShownPanels(VisualElement bar)
+        {
+            if (!OpenOnShow.TryGetValue(bar, out var open)) return;
+            float now = UnityEngine.Time.unscaledTime;
+            if (now >= open.Until || now < open.Next) return;
+            open.Next = now + OpenCheckSeconds;
+            var window = bar;
+            while (window.parent != null && window.parent.parent != null) window = window.parent;
+            // Only the shown tab is attached, so this walk reaches our tab's panels, not the game's tabs.
+            var stack = new Stack<VisualElement>();
+            stack.Push(window);
+            while (stack.Count > 0)
+            {
+                var element = stack.Pop();
+                if (element.GetType().Name == PanelType) Open(element);
+                for (int i = element.hierarchy.childCount - 1; i >= 0; i--) stack.Push(element.hierarchy[i]);
+            }
         }
 
         private static void Step(VisualElement bar)
@@ -319,6 +354,13 @@ namespace TimberbornSettlementStats
             {
                 // The player switched back to TImprove's buttons: show what we hid.
                 _dirty = true;
+                try { OpenShownPanels(bar); }
+                catch (Exception e)
+                {
+                    _failed = true;
+                    UnityEngine.Debug.LogWarning(SettlementStatsModStarter.LogPrefix + "Could not open TImprove 4 UI's panels on our tab. " + e);
+                    return;
+                }
                 if (Hidden.Count == 0) return;
                 // clear our inline style and let each panel's own SetExpand pick which of its
                 // +/- shows; setting both to Flex showed "+" and "-" together.
@@ -394,6 +436,16 @@ namespace TimberbornSettlementStats
 
         private static void Expand(VisualElement panel)
         {
+            Open(panel);
+            foreach (var field in new[] { _collapse, _expand })
+            {
+                if (field?.GetValue(panel) is VisualElement button) Hide(button);
+            }
+        }
+
+        // Opens a folded panel through its own SetExpand, so its +/- shows the right sign.
+        private static void Open(VisualElement panel)
+        {
             var type = panel.GetType();
             const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             if (_setExpand == null)
@@ -404,10 +456,6 @@ namespace TimberbornSettlementStats
                 _expand = type.GetField("btnExpand", Any);
             }
             if (_expandProperty?.GetValue(panel) is bool open && !open) _setExpand.Invoke(panel, new object[] { true });
-            foreach (var field in new[] { _collapse, _expand })
-            {
-                if (field?.GetValue(panel) is VisualElement button) Hide(button);
-            }
         }
     }
 }

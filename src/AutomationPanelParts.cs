@@ -105,14 +105,14 @@ namespace TimberbornAutomationOrganizer
             var automator = _entity.GetComponent<Automator>();
             if (automator != null && automator.IsTransmitter)
             {
-                caption = "Group";
+                caption = TimberbornSettlementStats.UiParts.T("SettlementStats.UiGroupCaption");
                 return _index.LineOf(automator)?.Tags;
             }
             var input = _entity.GetComponent<Automatable>()?.Input;
             if (input == null || !AutomationIndex.Alive(input)) return null;
             var line = _index.LineOf(input);
             if (line == null) return null;
-            caption = "Run by " + line.Sample.Name + ":";
+            caption = TimberbornSettlementStats.UiParts.T("SettlementStats.UiRunBy", line.Sample.Name);
             return line.Tags;
         }
 

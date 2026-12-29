@@ -24,6 +24,9 @@ namespace TimberbornSettlementStats
                 // The Good flow tab does not need Harmony; only the goods-tab filter is lost.
                 UnityEngine.Debug.LogError(LogPrefix + "Goods statistics filter patches failed; filter disabled. " + exception);
             }
+#if STATE_CHANGE_PROBE
+            AutomationHealthProbe.Install();
+#endif
         }
     }
 }

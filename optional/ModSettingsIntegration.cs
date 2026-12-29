@@ -38,6 +38,8 @@ namespace TimberbornSettlementStats.ModSettingsIntegration
         public ModSetting<bool> ShowRecipeTooltips { get; } = Toggle(Feature.RecipeTooltips);
         public ModSetting<bool> ShowPower { get; } = Toggle(Feature.Power);
         public ModSetting<bool> ShowAutomations { get; } = Toggle(Feature.Automations);
+        public ModSetting<bool> ShowAutomationHealth { get; } = Toggle(Feature.AutomationHealth);
+        public ModSetting<bool> ShowSignalHistory { get; } = Toggle(Feature.SignalHistory, false);
         public ModSetting<bool> ShowKnowledge { get; } = Toggle(Feature.Knowledge);
 
         public LimitedStringModSetting CollapseButtons { get; }
@@ -45,7 +47,7 @@ namespace TimberbornSettlementStats.ModSettingsIntegration
         public ModSetting<bool> LogPerformance { get; } = new ModSetting<bool>(false,
             ModSettingDescriptor.CreateLocalized("SettlementStats.PerfSetting").SetLocalizedTooltip("SettlementStats.PerfSettingTooltip"));
 
-        private static ModSetting<bool> Toggle(Feature feature) => new ModSetting<bool>(true,
+        private static ModSetting<bool> Toggle(Feature feature, bool on = true) => new ModSetting<bool>(on,
             ModSettingDescriptor.CreateLocalized("SettlementStats.Feature" + feature).SetLocalizedTooltip("SettlementStats.Feature" + feature + "Tooltip"));
 
         private static void Follow(ModSetting<bool> setting, Feature feature)
@@ -63,6 +65,8 @@ namespace TimberbornSettlementStats.ModSettingsIntegration
             Follow(ShowRecipeTooltips, Feature.RecipeTooltips);
             Follow(ShowPower, Feature.Power);
             Follow(ShowAutomations, Feature.Automations);
+            Follow(ShowAutomationHealth, Feature.AutomationHealth);
+            Follow(ShowSignalHistory, Feature.SignalHistory);
             Follow(ShowKnowledge, Feature.Knowledge);
             Apply();
             CollapseButtons.ValueChanged += (_, _) => Apply();

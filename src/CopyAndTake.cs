@@ -51,8 +51,8 @@ namespace TimberbornAutomationOrganizer
         internal bool Start(Automator source, ICollection<object> keys, out string error)
         {
             error = null;
-            if (!AutomationIndex.Alive(source) || keys == null || keys.Count == 0) { error = "Tick the buildings the copy should take first."; return false; }
-            if (!_index.TryFindPlacementTool(source, out var activate)) { error = "This automation cannot be copied (the game offers no placement tool for it)."; return false; }
+            if (!AutomationIndex.Alive(source) || keys == null || keys.Count == 0) { error = TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyTickFirst"); return false; }
+            if (!_index.TryFindPlacementTool(source, out var activate)) { error = TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyNoTool"); return false; }
             _index.CloseBatchBox();
             _pending = null;
             _starting = true;
@@ -114,7 +114,7 @@ namespace TimberbornAutomationOrganizer
             }
             catch (Exception ex)
             {
-                Report("Copy placed, but the buildings could not be moved. See Player.log.");
+                Report(TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyMoveFailed"));
                 Debug.LogError(AutomationOrganizerTab.LogPrefix + "Copy + take failed after placing the copy. " + ex);
             }
         }
@@ -127,7 +127,7 @@ namespace TimberbornAutomationOrganizer
             int destId = byId.FirstOrDefault(pair => pair.Value == copy).Key;
             if (destId == 0)
             {
-                Report("Copy placed, but it is not listed yet; move the buildings with Move.");
+                Report(TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyNotListed"));
                 Debug.LogWarning(AutomationOrganizerTab.LogPrefix + "Copy + take: the new copy is not in the automation registry; nothing moved.");
                 return;
             }
@@ -138,16 +138,18 @@ namespace TimberbornAutomationOrganizer
             plan.Steps.RemoveAll(s => s.From.Id != sourceId);
             if (plan.Steps.Count == 0)
             {
-                Report("Copy placed. None of the ticked buildings still use \"" + p.Source.AutomatorName + "\"; nothing moved.");
+                Report(TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyNothingMoved", p.Source.AutomatorName));
                 return;
             }
             _dialogs.Create()
-                .SetMessage("Copy placed.\n" + AutomationModel.Describe(plan))
+                .SetMessage(TimberbornSettlementStats.UiParts.T("SettlementStats.UiCopyPlaced") + "\n" + AutomationModel.Describe(plan))
                 .SetConfirmButton(() =>
                 {
                     _index.ApplyMove(plan, copy, out int moved, out int skipped);
-                    Report("Moved " + moved + " to the copy \"" + copy.AutomatorName + "\"" + (skipped > 0 ? "; " + skipped + " skipped (see Player.log)." : ". Not saved."));
-                }, "Move")
+                    Report(skipped > 0
+                        ? TimberbornSettlementStats.UiParts.T("SettlementStats.UiMovedToCopySkipped", moved, copy.AutomatorName, skipped)
+                        : TimberbornSettlementStats.UiParts.T("SettlementStats.UiMovedToCopy", moved, copy.AutomatorName));
+                }, TimberbornSettlementStats.UiParts.T("SettlementStats.UiMove"))
                 .SetDefaultCancelButton()
                 .Show();
         }

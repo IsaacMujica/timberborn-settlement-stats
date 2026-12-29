@@ -8,7 +8,9 @@ param(
     # Mod Settings (eMka) Scripts folder, for the optional settings page; skipped when absent.
     [string]$ModSettingsPath,
     # Built Beaver Library (BeaverLibrary.dll) to check the Knowledge tab's reflected API against; skipped when absent.
-    [string]$BeaverLibraryPath
+    [string]$BeaverLibraryPath,
+    # Diagnostic build (state-change counter). For tests only, never for release.
+    [switch]$Probe
 )
 
 Set-StrictMode -Version Latest
@@ -37,7 +39,10 @@ $projectArgs = @($project, '--artifacts-path', (Join-Path $run 'dotnet'), "-p:Ti
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 & $dotnet restore @projectArgs --configfile $nugetConfig -p:NuGetAudit=false
 if ($LASTEXITCODE -ne 0) { throw "Offline restore failed ($LASTEXITCODE)" }
-& $dotnet build @projectArgs --no-restore --configuration Release --output $compiled
+# Assigned inside the if: `$x = if (...) { @('a') }` unrolls to a string, which splats as characters.
+$probeArgs = @()
+if ($Probe) { $probeArgs = @('-p:StateChangeProbe=true') }
+& $dotnet build @projectArgs @probeArgs --no-restore --configuration Release --output $compiled
 if ($LASTEXITCODE -ne 0) { throw "Build failed ($LASTEXITCODE)" }
 
 # Optional Mod Settings page (separate assembly, shipped as .bin; see OptionalModSettings).
@@ -74,6 +79,9 @@ if (Get-ChildItem -LiteralPath $package -Recurse -Filter '*.dll' | Where-Object 
 }
 
 # Offline checks.
+# Byte search (Latin1 keeps bytes 1:1): a #US literal is UTF-16 and may start at an odd offset.
+$probeInDll = [System.Text.Encoding]::Latin1.GetString([System.IO.File]::ReadAllBytes($dll)).Contains([System.Text.Encoding]::Latin1.GetString([System.Text.Encoding]::Unicode.GetBytes('state-change probe')))
+if ($probeInDll -ne [bool]$Probe) { throw "state-change probe presence in the DLL ($probeInDll) does not match -Probe ($([bool]$Probe))." }
 $manifest = Get-Content -LiteralPath (Join-Path $package 'manifest.json') -Raw | ConvertFrom-Json -AsHashtable
 foreach ($key in 'Name', 'Version', 'Id', 'MinimumGameVersion', 'Description', 'RequiredMods', 'OptionalMods') {
     if (-not $manifest.Contains($key)) { throw "Missing manifest field: $key" }
@@ -166,9 +174,10 @@ try {
             $original = @($target.GetMethods($flags) | Where-Object Name -eq $attr.ConstructorArguments[1].Value)
         }
         if ($original.Count -ne 1 -or $null -eq $original[0]) { throw "Patch $($patch.Name): expected exactly one target method." }
+        # A prefix-only patch (lost inputs) has no Postfix: nothing more to check on it.
         $postfix = $patch.GetMethod('Postfix', $flags)
         $names = @($original[0].GetParameters() | ForEach-Object Name)
-        foreach ($p in $postfix.GetParameters()) {
+        foreach ($p in $(if ($postfix) { $postfix.GetParameters() })) {
             if ($p.Name -eq '__result') {
                 $resultType = if ($p.ParameterType.IsByRef) { $p.ParameterType.GetElementType() } else { $p.ParameterType }
                 if (-not $resultType.IsAssignableFrom($original[0].ReturnType)) { throw "Patch $($patch.Name): __result type mismatch." }
@@ -601,6 +610,43 @@ try {
     if ($null -ne (Call 'CategoryForKind' @('Relay', $null))) { throw 'Relays take their category from inputs.' }
     $checks++
 
+    # Health order is lost input, error, unused; an unfinished automation is skipped.
+    $hType = $mod.GetType("$aoName.HealthInput", $true)
+    $hList = [Activator]::CreateInstance([Collections.Generic.List`1].MakeGenericType($hType))
+    function New-H($id, $hname, $finished, $isError, $isLoop, $usages, $lostFrom, $flips = 0) {
+        $h = [Activator]::CreateInstance($hType); $h.Id = $id; $h.Name = $hname; $h.Finished = $finished
+        $h.IsError = $isError; $h.IsLoop = $isLoop; $h.Usages = $usages; $h.Flips = $flips
+        if ($null -ne $lostFrom) { $h.LostFrom = $lostFrom } # PowerShell would store "" for $null
+        $hList.Add($h)
+    }
+    New-H 1 'Error one' $true $true $false 1 $null
+    New-H 2 'Lost one' $true $false $false 1 'Depth sensor'
+    New-H 3 'Unfinished loop' $false $false $true 1 $null
+    New-H 4 'Unused one' $true $false $false 0 $null
+    New-H 5 'Noisy one' $true $false $false 1 $null 9
+    # Find takes the noisy threshold explicitly (reflection does not apply the default).
+    $found = $mod.GetType("$aoName.AutomationHealthModel", $true).GetMethod('Find').Invoke($null, @($hList, 6))
+    $got = @($found | ForEach-Object { "$($_.Kind):$($_.Name)" })
+    if (($got -join ' | ') -ne 'Lost:Lost one | Error:Error one | Noisy:Noisy one | Unused:Unused one') { throw "Health order wrong: $($got -join ' | ')." }
+    $checks++
+
+    # Noisy means more than the threshold: 6 changes in the last hour is not noisy, 7 is.
+    $hList.Clear()
+    New-H 6 'Six' $true $false $false 1 $null 6
+    New-H 7 'Seven' $true $false $false 1 $null 7
+    $edge = @($mod.GetType("$aoName.AutomationHealthModel", $true).GetMethod('Find').Invoke($null, @($hList, 6)) | ForEach-Object Name)
+    if (($edge -join ',') -ne 'Seven') { throw "Noisy threshold wrong: $($edge -join ',')." }
+    $checks++
+
+    # The signal history hooks Automator.SetStateInternal(AutomatorState) by name, by hand.
+    $automatorAsm = $context.LoadFromAssemblyPath((Join-Path $managed 'Timberborn.Automation.dll'))
+    $automatorType = $automatorAsm.GetType('Timberborn.Automation.Automator', $true)
+    $setState = @($automatorType.GetMethods([Reflection.BindingFlags]'Public,NonPublic,Instance') | Where-Object Name -eq 'SetStateInternal')
+    if ($setState.Count -ne 1 -or $setState[0].IsPublic) { throw 'Automator.SetStateInternal: expected one non-public instance method.' }
+    $setParams = @($setState[0].GetParameters())
+    if ($setParams.Count -ne 1 -or $setParams[0].ParameterType.FullName -ne 'Timberborn.Automation.AutomatorState') { throw 'Automator.SetStateInternal: expected one AutomatorState parameter.' }
+    $checks++
+
     # Fixture: counters for Food / Materials / Water, a depth sensor, a relay fed by Food only,
     # a relay mixing Food+Materials, a relay with no input, and a relay loop fed by Water.
     $samples = [Activator]::CreateInstance([Collections.Generic.List`1].MakeGenericType($sType))
@@ -714,6 +760,8 @@ try {
     $kApi = $mod.GetType('TimberbornSettlementStats.KnowledgeStatsApi', $true)
     $jobLabel = $kApi.GetMethod('JobLabel', $declared)
     if ($jobLabel.Invoke($null, @('BL_Schoolhouse.IronTeeth')) -ne 'BL_Schoolhouse (IronTeeth)' -or $jobLabel.Invoke($null, @('General')) -ne 'General') { throw 'Knowledge job labels are wrong.' }
+    $prettyJob = $kApi.GetMethod('PrettyJob', $declared)
+    if ($prettyJob.Invoke($null, @('BL_Schoolhouse.IronTeeth')) -ne 'Schoolhouse' -or $prettyJob.Invoke($null, @('HH_HearthKitchen.Folktails')) -ne 'Hearth Kitchen' -or $prettyJob.Invoke($null, @('General')) -ne 'General') { throw 'Knowledge PrettyJob names are wrong.' }
     $checks++
     if ($BeaverLibraryPath -and (Test-Path -LiteralPath $BeaverLibraryPath -PathType Leaf)) {
         if ($kApi.GetMethod('AssemblyLoaded', $declared).Invoke($null, @())) { throw 'BeaverLibrary reported loaded before it was.' }
@@ -724,11 +772,16 @@ try {
         $problem = $null
         $args1 = [object[]]@($problem)
         if ($null -ne $kApi.GetMethod('Current', $declared).Invoke($null, $args1)) { throw 'Knowledge API returned an instance outside a game.' }
-        if ($args1[0] -notmatch 'no knowledge data') { throw "Unexpected Knowledge API message: $($args1[0])" }
+        if ($args1[0] -notmatch 'no knowledge data|UiKnowledgeNoData') { throw "Unexpected Knowledge API message: $($args1[0])" }
         # v1.1 (Library 0.8.1+) adds DailyKnowledgeTotals.FreeHoursGained; the tab shows it only when present.
         $hasHours = $null -ne ($context.Assemblies | Where-Object { $_.GetName().Name -eq 'BeaverLibrary' } | ForEach-Object { $_.GetType('BeaverLibrary.Api.DailyKnowledgeTotals').GetProperty('FreeHoursGained') })
         $resolvedHours = $null -ne $kApi.GetField('_freeHours', $declared).GetValue($null)
         if ($hasHours -ne $resolvedHours) { throw "Free hours column: library has it = $hasHours, tab resolved it = $resolvedHours." }
+        # v1.2 (Library 0.9.17+): all 1.2 members resolve exactly when the library has GetSchool.
+        $has12 = $null -ne ($context.Assemblies | Where-Object { $_.GetName().Name -eq 'BeaverLibrary' } | ForEach-Object { $_.GetType('BeaverLibrary.Api.IKnowledgeStats').GetMethod('GetSchool') })
+        $resolved12 = [bool]$kApi.GetField('_has12Members', $declared).GetValue($null)
+        if ($has12 -ne $resolved12) { throw "Knowledge API 1.2: library has it = $has12, tab resolved it = $resolved12." }
+        Write-Host "Knowledge API 1.2 resolved: $resolved12"
         $checks++
     } else {
         Write-Warning "No Beaver Library DLL given (-BeaverLibraryPath): Knowledge API resolution not checked."

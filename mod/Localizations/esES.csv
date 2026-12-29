@@ -44,9 +44,9 @@ SettlementStats.FlowSortCarried,transportado,Good flow sort key
 SettlementStats.FlowSortProcessing,en proceso,Good flow sort key
 SettlementStats.FlowSort,Ordenar,Good flow sort label
 SettlementStats.CollapseSetting,Botones +/- de los grupos,Mod setting name
-SettlementStats.CollapseSettingTooltip,"Qué botones +/- contraen los grupos de la ventana Gestionar asentamiento cuando TImprove 4 UI está instalado. Auto: los de TImprove 4 UI. Settlement Stats: los nuestros, y ahí se ocultan los de TImprove. TImprove 4 UI: los de TImprove; sin TImprove 4 UI se usan los nuestros de todos modos. Flujo de bienes siempre usa los nuestros.",Mod setting tooltip
+SettlementStats.CollapseSettingTooltip,"Qué botones +/- contraen los grupos de la ventana Gestionar asentamiento cuando TImprove 4 UI está instalado. Auto: los de TImprove 4 UI. Better Settlement Stats: los nuestros, y ahí se ocultan los de TImprove. TImprove 4 UI: los de TImprove; sin TImprove 4 UI se usan los nuestros de todos modos. Flujo de bienes siempre usa los nuestros.",Mod setting tooltip
 SettlementStats.CollapseAuto,Auto,Mod setting value
-SettlementStats.CollapseSettlementStats,Settlement Stats,Mod setting value
+SettlementStats.CollapseSettlementStats,Better Settlement Stats,Mod setting value
 SettlementStats.CollapseTImprove,TImprove 4 UI,Mod setting value
 SettlementStats.PopulationPlaceholder,Filtrar secciones,Population search hint
 SettlementStats.PopulationSort,Ordenar,Population sort label
@@ -67,7 +67,7 @@ SettlementStats.CharacterSortName,nombre,Population list sort
 SettlementStats.CharacterSortAge,edad,Population list sort
 SettlementStats.CharacterSortIssues,problemas,Population list sort
 SettlementStats.PerfSetting,Registrar rendimiento,Mod setting name
-SettlementStats.PerfSettingTooltip,"Cada 10 segundos, escribe en Player.log cuánto tardó el trabajo de interfaz propio de Settlement Stats en el hilo principal (cantidad, p50, p95, máximo en ms). Desactivado por defecto.",Mod setting tooltip
+SettlementStats.PerfSettingTooltip,"Cada 10 segundos, escribe en Player.log cuánto tardó el trabajo de interfaz propio de Better Settlement Stats en el hilo principal (cantidad, p50, p95, máximo en ms). Desactivado por defecto.",Mod setting tooltip
 PowerStats.Tab,Estadísticas de energía,Tab name in the Manage settlement window
 KeyBinding.PowerStatsTab,Pestaña Estadísticas de energía,Key binding name
 SettlementStats.FeatureGoodsFilter,Filtro de estadísticas de bienes,Mod setting name
@@ -75,7 +75,7 @@ SettlementStats.FeatureGoodsFilterTooltip,"Filtro de texto, botones de grupos de
 SettlementStats.FeatureGoodFlow,Pestaña Flujo de bienes,Mod setting name
 SettlementStats.FeatureGoodFlowTooltip,"La pestaña Flujo de bienes: qué edificios almacenan, consumen o suministran cada bien. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
 SettlementStats.FeatureBuildingFilter,Filtro y orden de las pestañas de edificios,Mod setting name
-SettlementStats.FeatureBuildingFilterTooltip,"Barra de filtro y orden en las pestañas de edificios, con los +/- de Settlement Stats para sus grupos. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.FeatureBuildingFilterTooltip,"Barra de filtro y orden en las pestañas de edificios, con los +/- de Better Settlement Stats para sus grupos. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
 SettlementStats.FeaturePopulation,Filtro y orden de población,Mod setting name
 SettlementStats.FeaturePopulationTooltip,"Búsqueda, filtros, orden y +/- de grupos en la pestaña de población. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
 SettlementStats.FeatureRecipeTooltips,Información de recetas,Mod setting name
@@ -85,8 +85,224 @@ SettlementStats.FeaturePowerTooltip,"La pestaña Estadísticas de energía: prod
 AutomationOrganizer.Tab,Automatizaciones,Tab name in the Manage settlement window
 KeyBinding.AutomationOrganizerTab,Pestaña Automatizaciones,Key binding name
 SettlementStats.FeatureAutomations,Pestaña Automatizaciones,Mod setting name
-SettlementStats.FeatureAutomationsTooltip,"La pestaña Automatizaciones (cada automatización agrupada por lo que mide, con mover y copiar) y las etiquetas de automatización en los paneles de los edificios. Se aplica la próxima vez que se cargue una partida. Desactiva el mod Automation Organizer por separado: mientras esté activo, se usa su propia pestaña.",Mod setting tooltip
+SettlementStats.FeatureAutomationsTooltip,"La pestaña Automatizaciones (cada automatización agrupada por lo que mide, con mover y copiar) y las etiquetas de automatización en los paneles de los edificios. Se aplica la próxima vez que se cargue una partida. Puedes mantener el mod Better Automations por separado: mientras esté activo, esta pestaña se oculta y Better Automations hace el trabajo.",Mod setting tooltip
 SettlementStats.KnowledgeTab,Conocimiento,Tab name in the Manage settlement window
 KeyBinding.KnowledgeStatsTab,Pestaña Conocimiento,Key binding name
 SettlementStats.FeatureKnowledge,Pestaña Conocimiento (Beaver Library),Mod setting name
 SettlementStats.FeatureKnowledgeTooltip,"La pestaña Conocimiento: niveles de oficio, estadísticas, castores Keystone, estudio en la biblioteca y días de escuela del mod Beaver Library. Solo se muestra mientras Beaver Library está activo. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.UiExpandAll,expandir todo,Settlement Stats UI text
+SettlementStats.UiCollapseAll,contraer todo,Settlement Stats UI text
+SettlementStats.UiMovePickedTo,Mover marcados a,Settlement Stats UI text
+SettlementStats.UiCopyAndTake,Copiar + llevar,Settlement Stats UI text
+SettlementStats.UiMoveHint,Abre una automatización con + y marca los edificios que quieres mover.,Settlement Stats UI text
+SettlementStats.UiCopyFailed,La copia falló. Mira Player.log.,Settlement Stats UI text
+SettlementStats.UiAutomationsLoadFailed,La pestaña Automatizaciones no se pudo cargar. Mira Player.log.,Settlement Stats UI text
+SettlementStats.UiTickFirst,Primero marca edificios: abre una automatización con + y haz clic en sus edificios.,Settlement Stats UI text
+SettlementStats.UiChooseDestination,Elige en el desplegable la automatización a la que moverlos.,Settlement Stats UI text
+SettlementStats.UiNothingToMove,"Nada que mover: {0} ya la usan, {1} formarían un bucle.",Settlement Stats UI text
+SettlementStats.UiOneSourceOnly,Marca edificios de una sola automatización: esa es la que se copia.,Settlement Stats UI text
+SettlementStats.UiPlaceCopy,Coloca la copia de “{0}”; Escape cancela y no se mueve nada.,Settlement Stats UI text
+SettlementStats.UiNoAutomations,"Aún no hay automatizaciones. Construye primero un sensor, contador, palanca o relé.",Settlement Stats UI text
+SettlementStats.UiAutomationColumn,Automatización,Settlement Stats UI text
+SettlementStats.UiCopyTickFirst,Marca primero los edificios que debe llevarse la copia.,Settlement Stats UI text
+SettlementStats.UiCopyNoTool,Esta automatización no se puede copiar (el juego no ofrece herramienta para colocarla).,Settlement Stats UI text
+SettlementStats.UiCopyMoveFailed,"Copia colocada, pero los edificios no se pudieron mover. Mira Player.log.",Settlement Stats UI text
+SettlementStats.UiCopyNotListed,"Copia colocada, pero aún no aparece en la lista; mueve los edificios con Mover.",Settlement Stats UI text
+SettlementStats.UiCopyNothingMoved,Copia colocada. Ninguno de los edificios marcados usa ya “{0}”; no se movió nada.,Settlement Stats UI text
+SettlementStats.UiCopyPlaced,Copia colocada.,Settlement Stats UI text
+SettlementStats.UiGoodFlowLoadFailed,El flujo de bienes no se pudo cargar. Mira Player.log.,Settlement Stats UI text
+SettlementStats.UiNoMatchingGoods,No hay bienes que coincidan.,Settlement Stats UI text
+SettlementStats.UiPowerHelp,"El texto azul subrayado se puede pulsar: un grupo se abre y lista sus edificios, un edificio mueve la cámara hasta él.",Settlement Stats UI text
+SettlementStats.UiPowerLoadFailed,Las estadísticas de energía no se pudieron cargar. Mira Player.log.,Settlement Stats UI text
+SettlementStats.UiNoNetworks,Aún no hay redes eléctricas.,Settlement Stats UI text
+SettlementStats.UiStoredInBatteries,Guardado en baterías,Settlement Stats UI text
+SettlementStats.UiNoBatteries,sin baterías,Settlement Stats UI text
+SettlementStats.UiBatteriesLast,Las baterías duran,Settlement Stats UI text
+SettlementStats.UiNoDrain,ninguna red está vaciando sus baterías,Settlement Stats UI text
+SettlementStats.UiTimeNote,"Tiempo al ritmo actual; el viento, el caudal y los edificios en pausa lo cambian. 1 día = {0} h, 1 sem = 7 días.",Settlement Stats UI text
+SettlementStats.UiDemandByType,Demanda por tipo,Settlement Stats UI text
+SettlementStats.UiDemandByBuilding,Demanda por edificio,Settlement Stats UI text
+SettlementStats.UiProductionByBuilding,Producción por edificio,Settlement Stats UI text
+SettlementStats.UiStoredByBuilding,Almacenado por edificio,Settlement Stats UI text
+SettlementStats.UiNetworksHeading,Redes (pulsa una para ver solo sus edificios),Settlement Stats UI text
+SettlementStats.UiNoDistrict,sin distrito,Settlement Stats UI text
+SettlementStats.UiKnowledgeApiMissing,Falta la API v1 de estadísticas de conocimiento de Beaver Library.,Settlement Stats UI text
+SettlementStats.UiKnowledgeNoData,Beaver Library aún no tiene datos de conocimiento.,Settlement Stats UI text
+SettlementStats.UiKnowledgeApiVersion,La versión {0} de la API de conocimiento de Beaver Library no es compatible (necesita la 1).,Settlement Stats UI text
+SettlementStats.UiNoJobYet,Sin empleo aún,Settlement Stats UI text
+SettlementStats.UiKnowledgeHeader,Conocimiento de Beaver Library. Se actualiza cuando empieza o termina la jornada.,Settlement Stats UI text
+SettlementStats.UiKnowledgeWaiting,Esperando el primer cambio de jornada tras la carga.,Settlement Stats UI text
+SettlementStats.UiKnowledgeLoadFailed,Las estadísticas de conocimiento no se pudieron cargar. Mira Player.log.,Settlement Stats UI text
+SettlementStats.UiKnowledgeCountNote,"Cada castor cuenta una vez, con su mejor nivel de empleo. Por empleo: todo castor que tiene el nivel de ese empleo, incluidos empleos anteriores.",Settlement Stats UI text
+SettlementStats.UiAllBeavers,Todos los castores,Settlement Stats UI text
+SettlementStats.UiNoJobLevels,Aún no hay niveles de empleo.,Settlement Stats UI text
+SettlementStats.UiBeaversWith,Castores con,Settlement Stats UI text
+SettlementStats.Ui0Points,0 puntos,Settlement Stats UI text
+SettlementStats.Ui1Point,1 punto,Settlement Stats UI text
+SettlementStats.Ui2Points,2 puntos,Settlement Stats UI text
+SettlementStats.Ui3Points,3 puntos,Settlement Stats UI text
+SettlementStats.UiKeystones,Castores clave (6 o más puntos de estadística): {0},Settlement Stats UI text
+SettlementStats.UiStudySection,"Estudio y escuela, últimos {0} días",Settlement Stats UI text
+SettlementStats.UiStudyNote,Se anota cuando se liquida el estudio: una liquidación tardía puede sumar horas anteriores a su día.,Settlement Stats UI text
+SettlementStats.UiStudyXp,XP de estudio,Settlement Stats UI text
+SettlementStats.UiLibraryBooks,Libros de biblioteca,Settlement Stats UI text
+SettlementStats.UiSchoolBooks,Libros de escuela,Settlement Stats UI text
+SettlementStats.UiKitsAtSchool,Kits en la escuela,Settlement Stats UI text
+SettlementStats.UiBonusGrads,Graduados extra,Settlement Stats UI text
+SettlementStats.UiFreeHours,Horas libres,Settlement Stats UI text
+SettlementStats.UiCopyNoPlacementTool,“{0}” no se puede copiar (el juego no ofrece herramienta para colocarla).,Settlement Stats UI text
+SettlementStats.UiMove,Mover,Settlement Stats UI text
+SettlementStats.UiClear,Limpiar,Settlement Stats UI text
+SettlementStats.UiMovePicked,Mover {0} marcados,Settlement Stats UI text
+SettlementStats.UiMovedTo,{0} movidos a “{1}”. No se ha guardado.,Settlement Stats UI text
+SettlementStats.UiMovedToSkipped,"{0} movidos a “{1}”; {2} omitidos (cambiaron entretanto, mira Player.log).",Settlement Stats UI text
+SettlementStats.UiMoveMode,mover,Settlement Stats UI text
+SettlementStats.UiMoveModeOn,mover: activado,Settlement Stats UI text
+SettlementStats.UiSection,Sección,Settlement Stats UI text
+SettlementStats.UiSort,Ordenar,Settlement Stats UI text
+SettlementStats.UiAsc,asc.,Settlement Stats UI text
+SettlementStats.UiDesc,desc.,Settlement Stats UI text
+SettlementStats.UiUnfinishedName,{0} (sin terminar),Settlement Stats UI text
+SettlementStats.UiNotUsed,sin usar,Settlement Stats UI text
+SettlementStats.UiGoTo,ir a,Settlement Stats UI text
+SettlementStats.UiCopy,copiar,Settlement Stats UI text
+SettlementStats.UiAutomationLink,{0} (automatización),Settlement Stats UI text
+SettlementStats.UiTickAll,marcar todo,Settlement Stats UI text
+SettlementStats.UiTickNone,desmarcar todo,Settlement Stats UI text
+SettlementStats.UiMoreItems,+ {0} más,Settlement Stats UI text
+SettlementStats.UiMoreLinksMove,+ {0} más (marcar todo también los marca),Settlement Stats UI text
+SettlementStats.UiGroupCountOne,{0} automatización · {1} conexiones,Settlement Stats UI text
+SettlementStats.UiGroupCountMany,{0} automatizaciones · {1} conexiones,Settlement Stats UI text
+SettlementStats.UiType,Tipo,Settlement Stats UI text
+SettlementStats.UiUsedBy,Usado por,Settlement Stats UI text
+SettlementStats.UiLinks,Conexiones,Settlement Stats UI text
+SettlementStats.UiMovedToCopy,{0} movidos a la copia “{1}”. No se ha guardado.,Settlement Stats UI text
+SettlementStats.UiMovedToCopySkipped,{0} movidos a la copia “{1}”; {2} omitidos (mira Player.log).,Settlement Stats UI text
+SettlementStats.UiSnapshotLine,"Día {0}, {1}:00 (instantánea)",Settlement Stats UI text
+SettlementStats.UiLevelsSection,Niveles,Settlement Stats UI text
+SettlementStats.UiStatsSection,Estadísticas,Settlement Stats UI text
+SettlementStats.UiAndMore,y {0} más,Settlement Stats UI text
+SettlementStats.UiDay,Día,Settlement Stats UI text
+SettlementStats.UiDayRow,Día {0},Settlement Stats UI text
+SettlementStats.UiAllDays,Todos los días,Settlement Stats UI text
+SettlementStats.UiNowSection,Ahora,Settlement Stats UI text
+SettlementStats.UiNowSectionTip,Lo que pasa hoy en el pueblo.,Settlement Stats UI text
+SettlementStats.UiTodayBox,"Hoy, hasta ahora",Settlement Stats UI text
+SettlementStats.UiTodayBoxText,{0} libros leídos · {1} crías en la escuela,Settlement Stats UI text
+SettlementStats.UiTodayBoxTip,Lo que el pueblo aprendió desde que empezó el día.,Settlement Stats UI text
+SettlementStats.UiExpertiseBox,Pericia del pueblo,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxText,{0} castores · {1} maestros · {2} grandes maestros,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxTip,"Cada castor cuenta una vez, con su mejor nivel de empleo.",Settlement Stats UI text
+SettlementStats.UiKeystoneBox,Castores clave,Settlement Stats UI text
+SettlementStats.UiKeystoneNone,Ninguno aún,Settlement Stats UI text
+SettlementStats.UiKeystoneBoxTip,Castores con 6 o más puntos de estadística.,Settlement Stats UI text
+SettlementStats.UiJobsSection,Empleos,Settlement Stats UI text
+SettlementStats.UiJobsSectionTip,Castores con nivel en cada empleo y hasta dónde llegaron.,Settlement Stats UI text
+SettlementStats.UiJobsBeavers,Castores,Settlement Stats UI text
+SettlementStats.UiJobsBeaversTip,Castores con nivel en este empleo.,Settlement Stats UI text
+SettlementStats.UiJobsLevels,Niveles,Settlement Stats UI text
+SettlementStats.UiJobsLevelsTip,"Cuántos hay en cada rango de nivel, con los colores de la leyenda.",Settlement Stats UI text
+SettlementStats.UiJobsBest,Mejor,Settlement Stats UI text
+SettlementStats.UiJobsBestTip,El rango más alto que alguien alcanzó en este empleo.,Settlement Stats UI text
+SettlementStats.UiJobsFormerNote,"Por empleo, también cuentan los castores que tuvieron ese empleo antes.",Settlement Stats UI text
+SettlementStats.UiBandNovice,Novato,Settlement Stats UI text
+SettlementStats.UiBandApprentice,Aprendiz,Settlement Stats UI text
+SettlementStats.UiBandJourneyman,Oficial,Settlement Stats UI text
+SettlementStats.UiBandMaster,Maestro,Settlement Stats UI text
+SettlementStats.UiBandGrandmaster,Gran maestro,Settlement Stats UI text
+SettlementStats.UiStatsSectionTip,Puntos de estadística que los castores obtuvieron en la escuela.,Settlement Stats UI text
+SettlementStats.UiStatIntelligence,Inteligencia,Settlement Stats UI text
+SettlementStats.UiStatStrength,Fuerza,Settlement Stats UI text
+SettlementStats.UiStatStamina,Resistencia,Settlement Stats UI text
+SettlementStats.UiStatLine,{0}: {1} castores tienen puntos (1 punto: {2} · 2 puntos: {3} · 3 puntos: {4}).,Settlement Stats UI text
+SettlementStats.UiStatNone,{0}: ningún castor tiene puntos aún.,Settlement Stats UI text
+SettlementStats.UiDaysSection,Últimos {0} días,Settlement Stats UI text
+SettlementStats.UiDaysSectionTip,"Estudio y escuela por día, el más reciente primero.",Settlement Stats UI text
+SettlementStats.UiDaysBooks,Libros leídos,Settlement Stats UI text
+SettlementStats.UiDaysBooksTip,Libros leídos en bibliotecas y escuelas.,Settlement Stats UI text
+SettlementStats.UiStudyXpTip,Experiencia de empleo ganada leyendo.,Settlement Stats UI text
+SettlementStats.UiKitsAtSchoolTip,Crías que tuvieron un día de escuela.,Settlement Stats UI text
+SettlementStats.UiDaysBonus,Graduados con bonificación,Settlement Stats UI text
+SettlementStats.UiDaysBonusTip,Crías que crecieron con puntos de estadística de la escuela.,Settlement Stats UI text
+SettlementStats.UiDaysHoursSaved,Horas de trabajo ahorradas,Settlement Stats UI text
+SettlementStats.UiDaysHoursSavedTip,Horas de trabajo ahorradas por trabajar más rápido gracias a los niveles.,Settlement Stats UI text
+SettlementStats.UiTodaySoFar,Hoy (hasta ahora),Settlement Stats UI text
+SettlementStats.UiNetworkLabel,Red:,Settlement Stats UI text
+SettlementStats.UiNetworkTitle,Red {0},Settlement Stats UI text
+SettlementStats.UiOnePowerNetwork,1 red eléctrica,Settlement Stats UI text
+SettlementStats.UiAllPowerNetworks,Las {0} redes eléctricas,Settlement Stats UI text
+SettlementStats.UiProduced,Producido,Settlement Stats UI text
+SettlementStats.UiDemand,Demanda,Settlement Stats UI text
+SettlementStats.UiSurplus,Superávit,Settlement Stats UI text
+SettlementStats.UiDeficit,Déficit,Settlement Stats UI text
+SettlementStats.UiStatus,Estado,Settlement Stats UI text
+SettlementStats.UiChargeDetail,"{0} / {1} hph ({2}%), {3} baterías",Settlement Stats UI text
+SettlementStats.UiFirstToRunOut,{0} (primera en agotarse: {1}),Settlement Stats UI text
+SettlementStats.UiActiveCount,({0} activos),Settlement Stats UI text
+SettlementStats.UiNotDrawingPower,(no consume energía),Settlement Stats UI text
+SettlementStats.UiMoreMembers,+ {0} más; elige una red para acotar la lista,Settlement Stats UI text
+SettlementStats.UiGoodFlowTotals,en edificios {0}/{1} · en almacén {2} · transportados {3} · procesando {4},Settlement Stats UI text
+SettlementStats.UiIncoming,{0}/{1} (+{2} entrantes),Settlement Stats UI text
+SettlementStats.UiGroupCaption,Grupo,Settlement Stats UI text
+SettlementStats.UiRunBy,Gestionado por {0}:,Settlement Stats UI text
+SettlementStats.FeatureAutomationHealth,Salud de automatizaciones,Mod setting name
+SettlementStats.FeatureAutomationHealthTooltip,"Avisos en la pestaña Automatizaciones: entradas perdidas, lógica sin una entrada, bucles, errores y automatizaciones sin usar, con una vista ¿Por qué?. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.UiHealthHeading,"Salud de automatizaciones: {0} avisos, {1} consejos, {2} informativos",Settlement Stats UI text
+SettlementStats.UiHealthOk,Salud de automatizaciones: no se encontraron problemas.,Settlement Stats UI text
+SettlementStats.UiHealthLost,"{0}: perdió su entrada de “{1}” (eliminado)",Settlement Stats UI text
+SettlementStats.UiHealthMissing,"{0}: faltan {1} entrada(s)",Settlement Stats UI text
+SettlementStats.UiHealthLoop,{0}: bucle o circuito bloqueado,Settlement Stats UI text
+SettlementStats.UiHealthError,{0}: señal en Error,Settlement Stats UI text
+SettlementStats.UiHealthUnused,{0}: no la usa ningún edificio,Settlement Stats UI text
+SettlementStats.UiWhy,¿por qué?,Settlement Stats UI text
+SettlementStats.UiDismiss,descartar,Settlement Stats UI text
+SettlementStats.UiWhyHeading,"Por qué {0} está {1}:",Settlement Stats UI text
+SettlementStats.UiWhyNoInput,{0} no tiene entrada.,Settlement Stats UI text
+SettlementStats.UiLoopMark," (bucle)",Settlement Stats UI text
+SettlementStats.UiStateOn,Encendido,Settlement Stats UI text
+SettlementStats.UiStateOff,Apagado,Settlement Stats UI text
+SettlementStats.UiStateError,Error,Settlement Stats UI text
+SettlementStats.FeatureSignalHistory,Historial de señales,Mod setting name
+SettlementStats.FeatureSignalHistoryTooltip,"Guarda los últimos 8 cambios de estado de cada automatización para la vista ¿Por qué? y el aviso de señal inestable. Desactivado por defecto hasta medir su coste de rendimiento. Se aplica la próxima vez que se cargue una partida.",Mod setting tooltip
+SettlementStats.UiHealthNoisy,"{0}: cambió {1} veces en la última hora; una Memoria en modo Set-Reset con dos umbrales la estabiliza",Settlement Stats UI text
+SettlementStats.UiWhyHistory,Últimos cambios:,Settlement Stats UI text
+SettlementStats.UiWhyHistoryLine,"Día {0}, {1}:{2} → {3}",Settlement Stats UI text
+SettlementStats.UiWhyNoHistory,Sin cambios registrados desde la carga.,Settlement Stats UI text
+SettlementStats.UiLearningBox,Aprendiendo ahora,Settlement Stats UI text
+SettlementStats.UiLearningBoxText,{0} leyendo en bibliotecas ({1} asientos en uso) · {2} crías en la escuela,Settlement Stats UI text
+SettlementStats.UiLearningBoxTip,Leído en vivo: quién estudia en este momento.,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxText12,Nivel medio {0} · {1} maestros · {2} grandes maestros,Settlement Stats UI text
+SettlementStats.UiJobsWorkersNow,Trabajando ahora,Settlement Stats UI text
+SettlementStats.UiJobsWorkersNowTip,Castores que tienen este empleo ahora.,Settlement Stats UI text
+SettlementStats.UiJobsAvg,Nivel medio,Settlement Stats UI text
+SettlementStats.UiJobsAvgTip,"Cada nivel hace el empleo un 2% más rápido, si el interruptor de salida está activo.",Settlement Stats UI text
+SettlementStats.UiShowFormer,Mostrar empleos anteriores,Settlement Stats UI text
+SettlementStats.UiShowFormerTip,Contar también a los castores que tuvieron un empleo antes.,Settlement Stats UI text
+SettlementStats.UiJobsCurrentNote,Solo los castores que tienen el empleo ahora.,Settlement Stats UI text
+SettlementStats.UiSchoolsSection,Escuelas,Settlement Stats UI text
+SettlementStats.UiSchoolsSectionTip,"Cada edificio escolar, leído en vivo.",Settlement Stats UI text
+SettlementStats.UiNoSchools,Aún no hay escuelas.,Settlement Stats UI text
+SettlementStats.UiSchool,Escuela,Settlement Stats UI text
+SettlementStats.UiSchoolKits,Crías/asientos,Settlement Stats UI text
+SettlementStats.UiSchoolKitsTip,"Crías en la escuela ahora, y asientos.",Settlement Stats UI text
+SettlementStats.UiSchoolTeachers,Maestros,Settlement Stats UI text
+SettlementStats.UiSchoolTeachersTip,Maestros presentes y maestros necesarios.,Settlement Stats UI text
+SettlementStats.UiSchoolWings,Alas,Settlement Stats UI text
+SettlementStats.UiSchoolWingsTip,Alas en la planta baja y en plantas altas.,Settlement Stats UI text
+SettlementStats.UiSchoolBooks12,Libros,Settlement Stats UI text
+SettlementStats.UiSchoolBooks12Tip,Libros o manuales en existencia.,Settlement Stats UI text
+SettlementStats.UiSchoolPower,Energía,Settlement Stats UI text
+SettlementStats.UiSchoolPowerTip,Si la escuela tiene energía; – si no la necesita.,Settlement Stats UI text
+SettlementStats.UiYes,Sí,Settlement Stats UI text
+SettlementStats.UiNo,No,Settlement Stats UI text
+SettlementStats.UiSchoolNoTeacher,sin maestro,Settlement Stats UI text
+SettlementStats.UiSchoolNoBooks,sin libros,Settlement Stats UI text
+SettlementStats.UiSchoolNoPower,sin energía,Settlement Stats UI text
+SettlementStats.UiKitsByDays,Crías por días de escuela:,Settlement Stats UI text
+SettlementStats.UiKitsDays,{0} d: {1},Settlement Stats UI text
+SettlementStats.UiKitsDaysLast,{0} d (por graduarse): {1},Settlement Stats UI text
+SettlementStats.UiStatEffect,Bonificación {0}/{1}/{2}% con 1/2/3 puntos.,Settlement Stats UI text
+SettlementStats.UiStatOff,(sin efecto: el interruptor está apagado),Settlement Stats UI text
+SettlementStats.UiDaysNote12,Los números de un día se suman cuando terminan sus horas de trabajo.,Settlement Stats UI text
+SettlementStats.StatusLostInput,"Entrada de automatización perdida: se borró la automatización que controlaba esto. Elige una nueva entrada o descarta el aviso en la pestaña Automatizaciones.",Status on a building whose automation input was deleted
+SettlementStats.StatusLostInputShort,Entrada de automatización perdida,Short status text

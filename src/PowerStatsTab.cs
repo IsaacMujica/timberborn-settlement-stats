@@ -128,7 +128,7 @@ namespace TimberbornSettlementStats
             header.style.marginTop = 4;
             header.style.marginBottom = 4;
             var row = Row();
-            row.Add(Label("Network:", Muted));
+            row.Add(Label(UiParts.T("SettlementStats.UiNetworkLabel"), Muted));
             _dropdown = null;
             _fallbackButton = null;
             try
@@ -147,7 +147,7 @@ namespace TimberbornSettlementStats
                 row.Add(_fallbackButton);
             }
             header.Add(row);
-            header.Add(Label("Underlined blue text is clickable: a group opens to list its buildings, a building moves the camera to it.", Muted, 11));
+            header.Add(Label(UiParts.T("SettlementStats.UiPowerHelp"), Muted, 11));
             _initializer.InitializeVisualElement(header);
             _choices.Reset();
             if (_dropdown != null) _dropdownItems.SetItems(_dropdown, _choices);
@@ -380,7 +380,7 @@ namespace TimberbornSettlementStats
                     _failed = true;
                     Debug.LogError(LogPrefix + "Power stats refresh failed; tab disabled until reopened. " + exception);
                     Root.Clear();
-                    Root.Add(Label("Power stats failed to load. See Player.log.", DemandBar));
+                    Root.Add(Label(UiParts.T("SettlementStats.UiPowerLoadFailed"), DemandBar));
                 }
             }
 
@@ -442,37 +442,39 @@ namespace TimberbornSettlementStats
                 Root.Clear();
                 if (r.Networks.Count == 0)
                 {
-                    Root.Add(Label("No power networks yet.", Muted));
+                    Root.Add(Label(UiParts.T("SettlementStats.UiNoNetworks"), Muted));
                     return;
                 }
                 var t = r.Total;
-                Heading(oneNetwork ? "Network " + t.Label : r.Networks.Count == 1 ? "1 power network" : "All " + r.Networks.Count + " power networks");
-                Fact("Produced", t.Supply + " hp");
-                Fact("Demand", t.Demand + " hp");
-                Fact(t.Surplus >= 0 ? "Surplus" : "Deficit", PowerStatsCalculator.Signed(t.Surplus) + " hp");
-                Fact("Stored in batteries", t.Capacity > 0
-                    ? t.Charge + " / " + t.Capacity + " hph (" + Math.Round(PowerStatsCalculator.Percent(t.Charge, t.Capacity)) + "%), " + t.Batteries + " batteries"
-                    : "no batteries");
+                Heading(oneNetwork ? UiParts.T("SettlementStats.UiNetworkTitle", t.Label)
+                    : r.Networks.Count == 1 ? UiParts.T("SettlementStats.UiOnePowerNetwork")
+                    : UiParts.T("SettlementStats.UiAllPowerNetworks", r.Networks.Count));
+                Fact(UiParts.T("SettlementStats.UiProduced"), t.Supply + " hp");
+                Fact(UiParts.T("SettlementStats.UiDemand"), t.Demand + " hp");
+                Fact(t.Surplus >= 0 ? UiParts.T("SettlementStats.UiSurplus") : UiParts.T("SettlementStats.UiDeficit"), PowerStatsCalculator.Signed(t.Surplus) + " hp");
+                Fact(UiParts.T("SettlementStats.UiStoredInBatteries"), t.Capacity > 0
+                    ? UiParts.T("SettlementStats.UiChargeDetail", t.Charge, t.Capacity, Math.Round(PowerStatsCalculator.Percent(t.Charge, t.Capacity)), t.Batteries)
+                    : UiParts.T("SettlementStats.UiNoBatteries"));
                 if (oneNetwork)
                 {
-                    Fact("Status", PowerStatsCalculator.Status(t, hoursPerDay));
+                    Fact(UiParts.T("SettlementStats.UiStatus"), PowerStatsCalculator.Status(t, hoursPerDay));
                 }
                 else
                 {
                     // Networks do not share power, so a sum of surpluses would hide a draining one.
-                    Fact("Batteries last", r.FirstEmptyHours.HasValue
-                        ? PowerStatsCalculator.FormatDuration(r.FirstEmptyHours.Value, hoursPerDay) + " (first to run out: " + r.Networks.Find(n => n.Id == r.FirstEmptyNetwork).Label + ")"
-                        : "no network is draining its batteries");
+                    Fact(UiParts.T("SettlementStats.UiBatteriesLast"), r.FirstEmptyHours.HasValue
+                        ? UiParts.T("SettlementStats.UiFirstToRunOut", PowerStatsCalculator.FormatDuration(r.FirstEmptyHours.Value, hoursPerDay), r.Networks.Find(n => n.Id == r.FirstEmptyNetwork).Label)
+                        : UiParts.T("SettlementStats.UiNoDrain"));
                 }
-                Root.Add(Label("Time at the current rate; wind, water flow and paused buildings change it. 1 day = " + hoursPerDay + " h, 1 wk = 7 days.", Muted, 11));
+                Root.Add(Label(UiParts.T("SettlementStats.UiTimeNote", hoursPerDay), Muted, 11));
 
-                Section("type", "Demand by type", r.DemandByGroup, t.Demand, DemandBar, "hp", b => b.Input);
-                Section("demand", "Demand by building", r.DemandByBuilding, t.Demand, DemandBar, "hp", b => b.Input);
-                Section("supply", "Production by building", r.SupplyByBuilding, t.Supply, SupplyBar, "hp", b => b.Output);
-                Section("stored", "Stored by building", r.StorageByBuilding, t.Charge, StoreBar, "hph", b => b.Charge);
+                Section("type", UiParts.T("SettlementStats.UiDemandByType"), r.DemandByGroup, t.Demand, DemandBar, "hp", b => b.Input);
+                Section("demand", UiParts.T("SettlementStats.UiDemandByBuilding"), r.DemandByBuilding, t.Demand, DemandBar, "hp", b => b.Input);
+                Section("supply", UiParts.T("SettlementStats.UiProductionByBuilding"), r.SupplyByBuilding, t.Supply, SupplyBar, "hp", b => b.Output);
+                Section("stored", UiParts.T("SettlementStats.UiStoredByBuilding"), r.StorageByBuilding, t.Charge, StoreBar, "hph", b => b.Charge);
 
                 if (oneNetwork) return;
-                Heading("Networks (click one to see only its buildings)");
+                Heading(UiParts.T("SettlementStats.UiNetworksHeading"));
                 foreach (var n in r.Networks)
                 {
                     var row = Row();
@@ -521,7 +523,7 @@ namespace TimberbornSettlementStats
                     bool open = _tab._expanded.Contains(key);
                     var row = Row();
                     row.style.marginLeft = 4;
-                    var count = l.Active == l.Buildings ? " ×" + l.Buildings : " ×" + l.Buildings + " (" + l.Active + " active)";
+                    var count = l.Active == l.Buildings ? " ×" + l.Buildings : " ×" + l.Buildings + " " + UiParts.T("SettlementStats.UiActiveCount", l.Active);
                     row.Add(Width(Label(open ? "-" : "+", Link, 15), 14));
                     row.Add(Width(LinkLabel(l.Name + count), 254));
                     row.Add(Bar(PowerStatsCalculator.Percent(l.Power, total), color));
@@ -542,13 +544,13 @@ namespace TimberbornSettlementStats
                     row.style.marginLeft = 32;
                     var name = m.Building + " »";
                     row.Add(Width(LinkLabel(name, 12), 236));
-                    row.Add(Width(Label(m.District ?? "no district", Muted, 12), 140));
-                    row.Add(Label(power(m) + " " + unit + (power(m) == 0 && !m.IsBattery ? " (not drawing power)" : string.Empty), Muted, 12));
+                    row.Add(Width(Label(m.District ?? UiParts.T("SettlementStats.UiNoDistrict"), Muted, 12), 140));
+                    row.Add(Label(power(m) + " " + unit + (power(m) == 0 && !m.IsBattery ? " " + UiParts.T("SettlementStats.UiNotDrawingPower") : string.Empty), Muted, 12));
                     Clickable(row, () => _tab.GoTo(m));
                     Root.Add(row);
                 }
                 if (line.Members.Count > shown)
-                    Root.Add(Width(Label("      + " + (line.Members.Count - shown) + " more; pick one network to narrow the list", Muted, 12), 500));
+                    Root.Add(Width(Label("      " + UiParts.T("SettlementStats.UiMoreMembers", line.Members.Count - shown), Muted, 12), 500));
             }
         }
     }

@@ -19,6 +19,13 @@ namespace TimberbornSettlementStats
         internal static readonly Color ChipOn = new Color(0.30f, 0.42f, 0.24f);
         private static readonly Color ChipOff = new Color(0.20f, 0.18f, 0.15f);
 
+        // Localized text; {0}-style args when given. Key itself when no game is loaded.
+        internal static string T(string key, params object[] args)
+        {
+            var text = SettlementStatsServices.Instance?.T(key) ?? key;
+            return args == null || args.Length == 0 ? text : string.Format(text, args);
+        }
+
         internal static VisualElement Row()
         {
             var row = new VisualElement();

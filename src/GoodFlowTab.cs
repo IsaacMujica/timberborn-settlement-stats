@@ -167,7 +167,7 @@ namespace TimberbornSettlementStats
                     _failed = true;
                     Debug.LogError(SettlementStatsModStarter.LogPrefix + "Good flow refresh failed; tab disabled until reopened. " + exception);
                     Root.Clear();
-                    Root.Add(UiParts.Label("Good flow failed to load. See Player.log.", UiParts.ConsumeBar));
+                    Root.Add(UiParts.Label(UiParts.T("SettlementStats.UiGoodFlowLoadFailed"), UiParts.ConsumeBar));
                 }
             }
 
@@ -304,7 +304,7 @@ namespace TimberbornSettlementStats
                 Root.Clear();
                 if (summaries.Count == 0)
                 {
-                    Root.Add(UiParts.Label("No matching goods.", UiParts.Muted));
+                    Root.Add(UiParts.Label(UiParts.T("SettlementStats.UiNoMatchingGoods"), UiParts.Muted));
                     return;
                 }
                 GroupCollapse.BeginScope(FlowScope);
@@ -315,8 +315,7 @@ namespace TimberbornSettlementStats
                     var count = selected != null
                         ? _tab._counting.GetDistrictResourceCounter(selected).GetResourceCount(summary.GoodId)
                         : _tab._counting.GetGlobalResourceCount(summary.GoodId);
-                    block.Totals.text =
-                        $"   in buildings {summary.Stock}/{summary.Capacity} · stockpiled {count.StockpiledStock} · carried {count.CarriedToStockpilesStock + count.CarriedToProcessors} · processing {count.StockUnderProcessing}";
+                    block.Totals.text = "   " + UiParts.T("SettlementStats.UiGoodFlowTotals", summary.Stock, summary.Capacity, count.StockpiledStock, count.CarriedToStockpilesStock + count.CarriedToProcessors, count.StockUnderProcessing);
                     UpdateEntries(block, summary);
                     Root.Add(block.Title);
                     Root.Add(block.Entries);
@@ -376,7 +375,7 @@ namespace TimberbornSettlementStats
                         block.Rows.Add((fill, numbers));
                     }
                     if (summary.Entries.Count > shown)
-                        block.Entries.Add(UiParts.Label($"      + {summary.Entries.Count - shown} more", UiParts.Muted));
+                        block.Entries.Add(UiParts.Label("      " + UiParts.T("SettlementStats.UiMoreItems", summary.Entries.Count - shown), UiParts.Muted));
                     return;
                 }
                 for (int i = 0; i < shown; i++)
@@ -390,7 +389,7 @@ namespace TimberbornSettlementStats
             }
 
             private static string Numbers(GoodFlowEntry entry) =>
-                entry.Incoming > 0 ? $"{entry.Stock}/{entry.Capacity} (+{entry.Incoming} incoming)" : $"{entry.Stock}/{entry.Capacity}";
+                entry.Incoming > 0 ? UiParts.T("SettlementStats.UiIncoming", entry.Stock, entry.Capacity, entry.Incoming) : $"{entry.Stock}/{entry.Capacity}";
 
             private VisualElement EntryRow(GoodFlowEntry entry, int max, out VisualElement fill, out Label numbersLabel)
             {

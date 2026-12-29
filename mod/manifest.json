@@ -1,9 +1,9 @@
 {
-  "Name": "Settlement Stats",
-  "Version": "0.8.4.0",
+  "Name": "Better Settlement Stats",
+  "Version": "0.8.10.2",
   "Id": "LocalAI.TimberbornSettlementStats",
   "MinimumGameVersion": "1.1.2.9",
-  "Description": "All Settlement Stats statistics in one mod, for the Manage settlement window: filters for the Goods statistics tab, a filter and sort bar for the building tabs (paused, status issues, understaffed, workers), Population tab search and filters, recipe tooltips, a Good flow tab showing which buildings hold, consume or supply each good, and a Power stats tab (production, demand, batteries and networks) and an Automations tab (every automation grouped by what it measures, with move and copy). Replaces the separate Power Stats and Automation Organizer mods. With Mod Settings, each statistic can be turned on or off. Requires Better Statistics, which now holds the filters of the game's own tabs; ours come back when its filters are off or it is missing.",
+  "Description": "Better Settlement Stats (formerly Settlement Stats): all its statistics in one mod, for the Manage settlement window: filters for the Goods statistics tab, a filter and sort bar for the building tabs (paused, status issues, understaffed, workers), Population tab search and filters, recipe tooltips, a Good flow tab showing which buildings hold, consume or supply each good, and a Power stats tab (production, demand, batteries and networks) and an Automations tab (every automation grouped by what it measures, with move and copy). Replaces the separate Power Stats mod. You can keep the separate Better Automations mod on: then our Automations tab hides itself and Better Automations does the work. With Mod Settings, each statistic can be turned on or off. Requires Better Statistics, which now holds the filters of the game's own tabs; ours come back when its filters are off or it is missing.",
   "RequiredMods": [
     {
       "Id": "Harmony",

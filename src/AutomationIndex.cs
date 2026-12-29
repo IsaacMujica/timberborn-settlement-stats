@@ -129,6 +129,80 @@ namespace TimberbornAutomationOrganizer
             catch (Exception) { return false; }
         }
 
+        internal static string NameOf(Automator automator) =>
+            string.IsNullOrEmpty(automator.AutomatorName) ? LabelOf(automator) : automator.AutomatorName;
+
+        // The input of a receiver with a lost mark is back: a building has its input again, or a Relay or
+        // Memory has no empty input left. Other automators keep the mark until it is dismissed or they go.
+        internal static bool InputBack(Automator automator)
+        {
+            var automatable = automator.GetComponent<Automatable>();
+            if (automatable != null) return automatable.Input != null;
+            bool gate = automator.GetComponent<Relay>() != null || automator.GetComponent<Memory>() != null;
+            return gate && MissingInputs(automator) == 0;
+        }
+
+        // Logic inputs left empty: Relay slots (none at all counts as one) and Memory inputs A and B.
+        private static int MissingInputs(Automator automator)
+        {
+            int missing = 0;
+            var relay = automator.GetComponent<Relay>();
+            if (relay != null)
+            {
+                if (relay.Inputs.Count == 0) missing++;
+                foreach (var r in relay.Inputs)
+                {
+                    if (r.Transmitter == null) missing++;
+                }
+            }
+            var memory = automator.GetComponent<Memory>();
+            if (memory != null)
+            {
+                if (memory.InputA == null) missing++;
+                if (memory.UsesInputB && memory.InputB == null) missing++;
+            }
+            return missing;
+        }
+
+        // Health rows for the tab (AutomationHealthModel): every alive automator, then each building that
+        // lost its input. First drops the lost marks that no longer apply (receiver gone, input back).
+        internal void CollectHealth(List<HealthInput> into)
+        {
+            foreach (var pair in LostInputs.Snapshot())
+            {
+                var receiver = pair.Key;
+                if (!Alive(receiver) || (receiver is Automator automator && InputBack(automator))) LostInputs.Clear(receiver);
+            }
+            var seen = new HashSet<Automator>();
+            int id = 0;
+            var now = SignalHistory.Enabled ? SignalHistory.Clock() : default;
+            foreach (var automator in _automators.Transmitters)
+            {
+                if (!Alive(automator) || !seen.Add(automator)) continue;
+                var block = automator.GetComponent<BlockObject>();
+                LostInputs.TryGet(automator, out var lost);
+                into.Add(new HealthInput
+                {
+                    Id = ++id,
+                    Name = NameOf(automator),
+                    Finished = block == null || block.IsFinished,
+                    IsError = automator.State == AutomatorState.Error,
+                    IsLoop = automator.IsCyclicOrBlocked,
+                    Usages = automator.Usages,
+                    MissingInputs = MissingInputs(automator),
+                    Flips = SignalHistory.Enabled ? SignalHistory.FlipsSince(automator, now.day, now.hour, SignalHistory.HoursPerDay) : 0,
+                    LostFrom = lost,
+                    Entity = automator,
+                });
+            }
+            foreach (var pair in LostInputs.Snapshot())
+            {
+                if (pair.Key is Automator a && seen.Contains(a)) continue;
+                // A building is never "unused": Usages 1 keeps it out of that check.
+                into.Add(new HealthInput { Id = 0, Name = LabelOf(pair.Key), Usages = 1, LostFrom = pair.Value, Entity = pair.Key });
+            }
+        }
+
         // Main thread only. Fills plain samples; ids are positions in AutomatorRegistry.Transmitters.
         internal void Collect(List<AutomationSample> samples, Dictionary<int, Automator> byId)
         {

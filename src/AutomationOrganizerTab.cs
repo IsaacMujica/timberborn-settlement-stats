@@ -54,6 +54,8 @@ namespace TimberbornAutomationOrganizer
         internal const float RefreshSeconds = 1f;
         internal const string NoDestination = "(pick an automation)";
         private const int MaxLinksShown = 80;
+        private const int MaxHealthRows = 20;
+        private const int MaxWhyDepth = 6; // transmitters below the automation shown in a "why?" tree
         private const string OwnIcon = "AutomationOrganizer";
         private const string FallbackIcon = "Workplaces";
 
@@ -85,6 +87,8 @@ namespace TimberbornAutomationOrganizer
         private readonly DestinationChoices _choices;
         private readonly HashSet<Automator> _expanded = new HashSet<Automator>();
         private readonly HashSet<object> _picked = new HashSet<object>();
+        // The health row whose "why?" tree is open (its Entity); null when closed.
+        private object _why;
         private bool? _ownIconLoads;
         private View _view;
         private Dropdown _dropdown;
@@ -156,39 +160,39 @@ namespace TimberbornAutomationOrganizer
             // Line 1: what to show (left) and folding / move mode (right).
             var view = Row();
             _viewDropdowns.Clear();
-            view.Add(Label("Section", Muted, 12));
+            view.Add(Label(UiParts.T("SettlementStats.UiSection"), Muted, 12));
             view.Add(ViewDropdown(new ListChoices(() => _sections, () => _section ?? AllSections,
                 v => { _section = v == AllSections || !_sections.Contains(v) ? null : v; _view?.RequestRefresh(); }), 140));
-            var sortLabel = Label("Sort", Muted, 12);
+            var sortLabel = Label(UiParts.T("SettlementStats.UiSort"), Muted, 12);
             sortLabel.style.marginLeft = 16;
             view.Add(sortLabel);
             view.Add(ViewDropdown(new ListChoices(() => SortNames, () => SortNames[(int)_sort],
                 v => { _sort = v == SortNames[1] ? AutomationSort.Usage : AutomationSort.Name; _view?.RequestRefresh(); }), 104));
-            _directionButton = StyledButton(_descending ? "desc" : "asc", () =>
+            _directionButton = StyledButton(DirectionText(), () =>
             {
                 _descending = !_descending;
-                _directionButton.text = _descending ? "desc" : "asc";
+                _directionButton.text = DirectionText();
                 _view?.RequestRefresh();
             });
             view.Add(_directionButton);
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             view.Add(spacer);
-            view.Add(StyledButton("expand all", () => { _collapsedGroups.Clear(); _view?.RequestRefresh(); }));
-            view.Add(StyledButton("collapse all", () =>
+            view.Add(StyledButton(UiParts.T("SettlementStats.UiExpandAll"), () => { _collapsedGroups.Clear(); _view?.RequestRefresh(); }));
+            view.Add(StyledButton(UiParts.T("SettlementStats.UiCollapseAll"), () =>
             {
                 _collapsedGroups.UnionWith(_sections.Where(n => n != AllSections));
                 _expanded.Clear();
                 _view?.RequestRefresh();
             }));
-            _moveModeButton = StyledButton("move", () => SetMoveMode(!_moveMode));
+            _moveModeButton = StyledButton(UiParts.T("SettlementStats.UiMoveMode"), () => SetMoveMode(!_moveMode));
             view.Add(_moveModeButton);
             header.Add(view);
 
             // Line 2 (move mode only): destination and actions.
             _moveRow = Row();
             _moveRow.style.marginTop = 8;
-            _moveRow.Add(Label("Move picked to", Muted, 12));
+            _moveRow.Add(Label(UiParts.T("SettlementStats.UiMovePickedTo"), Muted, 12));
             _dropdown = null;
             _fallbackButton = null;
             try
@@ -206,10 +210,10 @@ namespace TimberbornAutomationOrganizer
                 _fallbackButton = StyledButton(NoDestination, _choices.Next);
                 _moveRow.Add(_fallbackButton);
             }
-            _moveButton = StyledButton("Move", () => _view?.ConfirmMove());
+            _moveButton = StyledButton(UiParts.T("SettlementStats.UiMove"), () => _view?.ConfirmMove());
             _moveRow.Add(_moveButton);
-            _moveRow.Add(StyledButton("Copy + take", () => _view?.StartCopyAndTake()));
-            _moveRow.Add(StyledButton("Clear", () => { _picked.Clear(); _view?.RequestRefresh(); }));
+            _moveRow.Add(StyledButton(UiParts.T("SettlementStats.UiCopyAndTake"), () => _view?.StartCopyAndTake()));
+            _moveRow.Add(StyledButton(UiParts.T("SettlementStats.UiClear"), () => { _picked.Clear(); _view?.RequestRefresh(); }));
             header.Add(_moveRow);
 
             _status = Label(string.Empty, Muted, 11);
@@ -232,7 +236,7 @@ namespace TimberbornAutomationOrganizer
             _moveMode = on;
             if (!on) _picked.Clear();
             ShowMoveMode();
-            SetStatus(on ? "Open an automation with + and tick the buildings to move." : string.Empty, Muted);
+            SetStatus(on ? UiParts.T("SettlementStats.UiMoveHint") : string.Empty, Muted);
             _view?.RequestRefresh();
         }
 
@@ -241,7 +245,7 @@ namespace TimberbornAutomationOrganizer
             if (_moveRow != null) _moveRow.style.display = _moveMode ? DisplayStyle.Flex : DisplayStyle.None;
             if (_moveModeButton == null) return;
             // In-game 0.1.6.0: light text on the light green was unreadable; "move: on" says it in words.
-            _moveModeButton.text = _moveMode ? "move: on" : "move";
+            _moveModeButton.text = _moveMode ? UiParts.T("SettlementStats.UiMoveModeOn") : UiParts.T("SettlementStats.UiMoveMode");
             _moveModeButton.style.backgroundColor = _moveMode ? UiParts.ActiveWarm : UiParts.ChipOn;
         }
 
@@ -351,7 +355,7 @@ namespace TimberbornAutomationOrganizer
                 if (!Alive(automator)) return;
                 if (!TryFindPlacementTool(automator, out var activate))
                 {
-                    SetStatus("\"" + sample.Name + "\" cannot be copied (the game offers no placement tool for it).", Warn);
+                    SetStatus(UiParts.T("SettlementStats.UiCopyNoPlacementTool", sample.Name), Warn);
                     return;
                 }
                 _index.CloseBatchBox();
@@ -360,11 +364,13 @@ namespace TimberbornAutomationOrganizer
             catch (Exception e)
             {
                 Debug.LogError(LogPrefix + "Copy of " + sample.Name + " failed. " + e);
-                SetStatus("Copy failed. See Player.log.", Warn);
+                SetStatus(UiParts.T("SettlementStats.UiCopyFailed"), Warn);
             }
         }
 
         private bool TryFindPlacementTool(BaseComponent entity, out Action activate) => _index.TryFindPlacementTool(entity, out activate);
+
+        private string DirectionText() => UiParts.T(_descending ? "SettlementStats.UiDesc" : "SettlementStats.UiAsc");
 
         private void SetStatus(string text, Color color)
         {
@@ -377,6 +383,12 @@ namespace TimberbornAutomationOrganizer
         private void Toggle(Automator automator)
         {
             if (!_expanded.Remove(automator)) _expanded.Add(automator);
+            _view?.RequestRefresh();
+        }
+
+        private void ToggleWhy(object entity)
+        {
+            _why = _why == entity ? null : entity;
             _view?.RequestRefresh();
         }
 
@@ -511,6 +523,9 @@ namespace TimberbornAutomationOrganizer
             private float _nextRefresh;
             private string _signature;
             private bool _failed;
+            // Health findings (null when the feature is off) and the open "why?" tree of _tab._why.
+            private List<HealthIssue> _issues;
+            private WhyTree _whyTree;
 
             public View(AutomationOrganizerTab tab)
             {
@@ -544,7 +559,7 @@ namespace TimberbornAutomationOrganizer
                     _failed = true;
                     Debug.LogError(LogPrefix + "Refresh failed; tab disabled until reopened. " + exception);
                     Root.Clear();
-                    Root.Add(Label("Automation organizer failed to load. See Player.log.", Warn));
+                    Root.Add(Label(UiParts.T("SettlementStats.UiAutomationsLoadFailed"), Warn));
                 }
             }
 
@@ -559,9 +574,24 @@ namespace TimberbornAutomationOrganizer
                 _tab._picked.RemoveWhere(k => !live.Contains(k));
                 _tab._expanded.RemoveWhere(a => !_byId.ContainsValue(a));
                 UpdateHeader();
+                _issues = null;
+                _whyTree = null;
+                if (Features.On(Feature.AutomationHealth))
+                {
+                    var inputs = new List<HealthInput>();
+                    _tab._index.CollectHealth(inputs);
+                    _issues = AutomationHealthModel.Find(inputs, SignalHistory.NoisyFlips);
+                    if (_tab._why != null && !AutomationIndex.Alive(_tab._why as BaseComponent)) _tab._why = null;
+                    if (_tab._why != null) _whyTree = BuildWhy(_tab._why);
+                }
                 var expandedIds = new HashSet<int>(_byId.Where(p => _tab._expanded.Contains(p.Value)).Select(p => p.Key));
                 var signature = AutomationModel.Signature(_groups, expandedIds, _tab._picked)
                     + "|" + _tab._section + "|" + _tab._moveMode + "|" + string.Join(",", _tab._collapsedGroups.OrderBy(n => n, StringComparer.Ordinal));
+                if (_issues != null)
+                {
+                    signature += "|" + AutomationHealthModel.Signature(_issues) + "|" + (_tab._why == null ? string.Empty
+                        : _tab._why.GetHashCode() + "/" + WhySignature(_whyTree));
+                }
                 if (signature == _signature) return;
                 _signature = signature;
                 Render(expandedIds);
@@ -576,7 +606,7 @@ namespace TimberbornAutomationOrganizer
                 }
                 _tab._dropdown?.UpdateSelectedValue();
                 if (_tab._fallbackButton != null) _tab._fallbackButton.text = _tab._choices.GetValue();
-                if (_tab._moveButton != null) _tab._moveButton.text = "Move " + _tab._picked.Count + " picked";
+                if (_tab._moveButton != null) _tab._moveButton.text = UiParts.T("SettlementStats.UiMovePicked", _tab._picked.Count);
                 bool sectionsChanged = _tab.UpdateSections(_groups);
                 foreach (var d in _tab._viewDropdowns)
                 {
@@ -592,18 +622,18 @@ namespace TimberbornAutomationOrganizer
             internal void ConfirmMove()
             {
                 var dest = _tab._choices.Selected;
-                if (_tab._picked.Count == 0) { _tab.SetStatus("Tick buildings first: open an automation with + and click its buildings.", Warn); return; }
+                if (_tab._picked.Count == 0) { _tab.SetStatus(UiParts.T("SettlementStats.UiTickFirst"), Warn); return; }
                 int destId = _byId.FirstOrDefault(p => p.Value == dest).Key;
-                if (dest == null || destId == 0) { _tab.SetStatus("Choose the automation to move them to in the dropdown.", Warn); return; }
+                if (dest == null || destId == 0) { _tab.SetStatus(UiParts.T("SettlementStats.UiChooseDestination"), Warn); return; }
                 var plan = AutomationModel.PlanMove(_samples, _tab._picked, destId);
                 if (plan.Steps.Count == 0)
                 {
-                    _tab.SetStatus("Nothing to move: " + plan.AlreadyThere + " already use it, " + plan.WouldLoop + " would loop.", Warn);
+                    _tab.SetStatus(UiParts.T("SettlementStats.UiNothingToMove", plan.AlreadyThere, plan.WouldLoop), Warn);
                     return;
                 }
                 _tab._dialogs.Create()
                     .SetMessage(AutomationModel.Describe(plan))
-                    .SetConfirmButton(() => Apply(plan, dest), "Move")
+                    .SetConfirmButton(() => Apply(plan, dest), UiParts.T("SettlementStats.UiMove"))
                     .SetDefaultCancelButton()
                     .Show();
             }
@@ -613,7 +643,9 @@ namespace TimberbornAutomationOrganizer
             private void Apply(MovePlan plan, Automator dest)
             {
                 _tab._index.ApplyMove(plan, dest, out int moved, out int skipped);
-                _tab.SetStatus("Moved " + moved + " to \"" + plan.Destination.Name + "\"" + (skipped > 0 ? "; " + skipped + " skipped (changed meanwhile, see Player.log)." : ". Not saved."), skipped > 0 ? Warn : Picked);
+                _tab.SetStatus(skipped > 0
+                    ? UiParts.T("SettlementStats.UiMovedToSkipped", moved, plan.Destination.Name, skipped)
+                    : UiParts.T("SettlementStats.UiMovedTo", moved, plan.Destination.Name), skipped > 0 ? Warn : Picked);
                 _tab._picked.Clear();
                 RequestRefresh();
             }
@@ -621,15 +653,15 @@ namespace TimberbornAutomationOrganizer
             // Copy + take: the ticked buildings must all use one automation; it is copied.
             internal void StartCopyAndTake()
             {
-                if (_tab._picked.Count == 0) { _tab.SetStatus("Tick buildings first: open an automation with + and click its buildings.", Warn); return; }
+                if (_tab._picked.Count == 0) { _tab.SetStatus(UiParts.T("SettlementStats.UiTickFirst"), Warn); return; }
                 var sources = _samples.Where(s => s.Links.Any(l => l.Key != null && _tab._picked.Contains(l.Key))).ToList();
-                if (sources.Count != 1) { _tab.SetStatus("Tick buildings of one automation only: that automation is the one copied.", Warn); return; }
+                if (sources.Count != 1) { _tab.SetStatus(UiParts.T("SettlementStats.UiOneSourceOnly"), Warn); return; }
                 var source = (Automator)sources[0].Entity;
                 var keys = sources[0].Links.Where(l => l.Key != null && _tab._picked.Contains(l.Key)).Select(l => l.Key).ToList();
                 if (_tab._copyAndTake.Start(source, keys, out var error))
                 {
                     _tab._picked.Clear();
-                    _tab.SetStatus("Place the copy of \"" + sources[0].Name + "\"; Escape cancels and nothing moves.", Picked);
+                    _tab.SetStatus(UiParts.T("SettlementStats.UiPlaceCopy", sources[0].Name), Picked);
                 }
                 else _tab.SetStatus(error, Warn);
             }
@@ -637,9 +669,10 @@ namespace TimberbornAutomationOrganizer
             private void Render(HashSet<int> expandedIds)
             {
                 Root.Clear();
+                RenderHealth();
                 if (_groups.Count == 0)
                 {
-                    Root.Add(Label("No automations yet. Build a sensor, counter, lever or relay first.", Muted));
+                    Root.Add(Label(UiParts.T("SettlementStats.UiNoAutomations"), Muted));
                     return;
                 }
                 Root.Add(ColumnTitles());
@@ -661,7 +694,7 @@ namespace TimberbornAutomationOrganizer
                     var title = Label(g.Name, Text, 14);
                     title.style.unityFontStyleAndWeight = FontStyle.Bold;
                     bar.Add(title);
-                    var count = Label(g.Automations.Count + (g.Automations.Count == 1 ? " automation" : " automations") + " · " + g.Buildings + " links", Muted, 12);
+                    var count = Label(UiParts.T(g.Automations.Count == 1 ? "SettlementStats.UiGroupCountOne" : "SettlementStats.UiGroupCountMany", g.Automations.Count, g.Buildings), Muted, 12);
                     count.style.marginLeft = 10;
                     bar.Add(count);
                     var name = g.Name;
@@ -673,6 +706,196 @@ namespace TimberbornAutomationOrganizer
                 }
             }
 
+            // Health section at the top: worst first, at most MaxHealthRows rows; "why?" opens one tree under its row.
+            private void RenderHealth()
+            {
+                if (_issues == null) return;
+                if (_issues.Count == 0)
+                {
+                    Root.Add(Heading(UiParts.T("SettlementStats.UiHealthOk"), Picked));
+                    return;
+                }
+                int warnings = _issues.Count(i => i.Level == HealthLevel.Warning);
+                int tips = _issues.Count(i => i.Level == HealthLevel.Tip);
+                Root.Add(Heading(UiParts.T("SettlementStats.UiHealthHeading", warnings, tips, _issues.Count - warnings - tips), Text));
+                int shown = Math.Min(_issues.Count, MaxHealthRows);
+                for (int i = 0; i < shown; i++)
+                {
+                    var issue = _issues[i];
+                    Root.Add(HealthRow(issue));
+                    if (_tab._why != null && issue.Entity == _tab._why) RenderWhy();
+                }
+                if (_issues.Count > shown) Root.Add(Label(UiParts.T("SettlementStats.UiMoreItems", _issues.Count - shown), Muted, 11));
+            }
+
+            private static VisualElement Heading(string text, Color color)
+            {
+                var label = Label(text, color, 13);
+                label.style.unityFontStyleAndWeight = FontStyle.Bold;
+                label.style.marginTop = 8;
+                label.style.marginBottom = 4;
+                return label;
+            }
+
+            private VisualElement HealthRow(HealthIssue issue)
+            {
+                var row = Row();
+                row.style.paddingTop = 2;
+                row.style.paddingBottom = 2;
+                row.style.paddingLeft = 14;
+                row.style.paddingRight = 6;
+                var color = issue.Level == HealthLevel.Warning ? Warn : issue.Level == HealthLevel.Tip ? Text : Muted;
+                var text = Clip(Label(HealthText(issue), color, 12));
+                text.style.flexGrow = 1;
+                text.style.flexShrink = 1;
+                row.Add(text);
+                row.Add(Action(UiParts.T("SettlementStats.UiGoTo"), () => _tab.GoTo(issue.Entity, issue.Name)));
+                row.Add(Action(UiParts.T("SettlementStats.UiWhy"), () => _tab.ToggleWhy(issue.Entity)));
+                if (issue.Kind == "Lost")
+                {
+                    row.Add(Action(UiParts.T("SettlementStats.UiDismiss"), () =>
+                    {
+                        if (issue.Entity is BaseComponent component) LostInputs.Clear(component);
+                        RequestRefresh();
+                    }));
+                }
+                return row;
+            }
+
+            private static string HealthText(HealthIssue issue)
+            {
+                switch (issue.Kind)
+                {
+                    case "Lost": return UiParts.T("SettlementStats.UiHealthLost", issue.Name, issue.Detail);
+                    case "Missing": return UiParts.T("SettlementStats.UiHealthMissing", issue.Name, issue.Detail);
+                    case "Loop": return UiParts.T("SettlementStats.UiHealthLoop", issue.Name);
+                    case "Error": return UiParts.T("SettlementStats.UiHealthError", issue.Name);
+                    case "Noisy": return UiParts.T("SettlementStats.UiHealthNoisy", issue.Name, issue.Detail);
+                    default: return UiParts.T("SettlementStats.UiHealthUnused", issue.Name);
+                }
+            }
+
+            private void RenderWhy()
+            {
+                var tree = _whyTree;
+                if (tree == null) return;
+                if (tree.NoInput)
+                {
+                    Root.Add(WhyLabel(UiParts.T("SettlementStats.UiWhyNoInput", tree.Name), 0));
+                    return;
+                }
+                Root.Add(WhyLabel(UiParts.T("SettlementStats.UiWhyHeading", tree.Name, tree.State), 0));
+                foreach (var node in tree.Nodes) Root.Add(WhyRow(node));
+                if (!SignalHistory.Enabled) return;
+                Root.Add(WhyLabel(UiParts.T("SettlementStats.UiWhyHistory"), 0));
+                if (tree.History.Count == 0) Root.Add(WhyLabel(UiParts.T("SettlementStats.UiWhyNoHistory"), 0));
+                foreach (var change in tree.History) Root.Add(WhyLabel(HistoryLine(change), 0));
+            }
+
+            // "Day 3, 14:05 → On": the hour as a whole number, minutes as two digits.
+            private static string HistoryLine(SignalChange change)
+            {
+                int hour = (int)change.Hour;
+                int minute = (int)((change.Hour - hour) * 60f);
+                return UiParts.T("SettlementStats.UiWhyHistoryLine", change.Day, hour, minute.ToString("00"), StateText(change.State));
+            }
+
+            private static Label WhyLabel(string text, int depth)
+            {
+                var label = Label(text, Muted, 12);
+                label.style.marginLeft = 16 * depth;
+                label.style.paddingLeft = 14;
+                label.style.marginTop = 2;
+                return label;
+            }
+
+            // One line of the tree: indented 16 px per depth; the name goes to the automation.
+            private VisualElement WhyRow(WhyNode node)
+            {
+                var row = Row();
+                row.style.marginLeft = 16 * node.Depth;
+                row.style.paddingLeft = 14;
+                var name = Label(node.Name, Link, 12);
+                name.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); _tab.GoTo(node.Entity, node.Name); });
+                row.Add(name);
+                row.Add(Label(" — " + node.State + (node.Repeat ? UiParts.T("SettlementStats.UiLoopMark") : string.Empty), Muted, 12));
+                return row;
+            }
+
+            private static WhyTree BuildWhy(object entity)
+            {
+                var tree = new WhyTree();
+                var root = entity as Automator;
+                if (root == null && entity is BaseComponent building)
+                {
+                    // A building: its tree starts at the automation that feeds it.
+                    tree.Name = AutomationIndex.LabelOf(building);
+                    root = building.GetComponent<Automatable>()?.Input;
+                    if (root == null)
+                    {
+                        tree.NoInput = true;
+                        return tree;
+                    }
+                }
+                if (!AutomationIndex.Alive(root)) return tree;
+                if (tree.Name == null) tree.Name = AutomationIndex.NameOf(root);
+                tree.State = StateText(root);
+                AddWhy(root, 0, new HashSet<Automator>(), tree.Nodes);
+                if (SignalHistory.Enabled) SignalHistory.Last(root, 5, tree.History);
+                return tree;
+            }
+
+            // Depth-first over the transmitters; an automation already shown in this tree is shown once more
+            // as a loop and not expanded.
+            private static void AddWhy(Automator automator, int depth, HashSet<Automator> shown, List<WhyNode> into)
+            {
+                bool repeat = !shown.Add(automator);
+                into.Add(new WhyNode { Depth = depth, Name = AutomationIndex.NameOf(automator), State = StateText(automator), Repeat = repeat, Entity = automator });
+                if (repeat || depth >= MaxWhyDepth) return;
+                foreach (var input in automator.InputConnections)
+                {
+                    var from = input?.Transmitter;
+                    if (AutomationIndex.Alive(from)) AddWhy(from, depth + 1, shown, into);
+                }
+            }
+
+            private static string StateText(Automator automator) => StateText(automator.State);
+
+            private static string StateText(AutomatorState state)
+            {
+                switch (state.ToString())
+                {
+                    case "On": return UiParts.T("SettlementStats.UiStateOn");
+                    case "Off": return UiParts.T("SettlementStats.UiStateOff");
+                    case "Error": return UiParts.T("SettlementStats.UiStateError");
+                    default: return state.ToString();
+                }
+            }
+
+            // Everything the tree shows, so a change in any state redraws it. The root's newest history entry too.
+            private static string WhySignature(WhyTree tree) => tree == null ? string.Empty
+                : tree.Name + "/" + tree.State + "/" + tree.NoInput + "/" + string.Join(";", tree.Nodes.Select(n => n.Depth + n.Name + n.State + n.Repeat))
+                + "/" + (tree.History.Count == 0 ? string.Empty : tree.History[0].Day + "," + tree.History[0].Hour + "," + tree.History[0].State);
+
+            private sealed class WhyTree
+            {
+                public string Name;
+                public string State;
+                public bool NoInput;
+                public readonly List<WhyNode> Nodes = new List<WhyNode>();
+                // Newest first, the root's last changes (SignalHistory; empty while it is off).
+                public readonly List<SignalChange> History = new List<SignalChange>();
+            }
+
+            private sealed class WhyNode
+            {
+                public int Depth;
+                public string Name;
+                public string State;
+                public bool Repeat;
+                public Automator Entity;
+            }
+
             private static VisualElement ColumnTitles()
             {
                 var row = Row();
@@ -682,10 +905,10 @@ namespace TimberbornAutomationOrganizer
                 row.style.borderBottomWidth = 1;
                 row.style.borderBottomColor = Rule;
                 row.Add(Width(new VisualElement(), ToggleWidth));
-                row.Add(Width(Label("Automation", Muted, 11), NameWidth));
-                row.Add(Width(Label("Type", Muted, 11), TypeWidth));
-                row.Add(Width(Label("Used by", Muted, 11), UsesWidth));
-                var n = Width(Label("Links", Muted, 11), CountWidth);
+                row.Add(Width(Label(UiParts.T("SettlementStats.UiAutomationColumn"), Muted, 11), NameWidth));
+                row.Add(Width(Label(UiParts.T("SettlementStats.UiType"), Muted, 11), TypeWidth));
+                row.Add(Width(Label(UiParts.T("SettlementStats.UiUsedBy"), Muted, 11), UsesWidth));
+                var n = Width(Label(UiParts.T("SettlementStats.UiLinks"), Muted, 11), CountWidth);
                 n.style.unityTextAlign = TextAnchor.MiddleRight;
                 row.Add(n);
                 return row;
@@ -704,20 +927,20 @@ namespace TimberbornAutomationOrganizer
                 if (rest.HasValue) row.style.backgroundColor = rest.Value;
                 bool hasLinks = a.Links.Count > 0;
                 row.Add(Width(Label(hasLinks ? (open ? "-" : "+") : string.Empty, Muted, 14), ToggleWidth));
-                var name = Label(s.Name + (s.Finished ? string.Empty : " (unfinished)"), Link, 13);
+                var name = Label(s.Finished ? s.Name : UiParts.T("SettlementStats.UiUnfinishedName", s.Name), Link, 13);
                 var nameCell = Clip(Width(name, NameWidth));
                 nameCell.style.paddingRight = 8; // keeps a gap before "Type" when the name is cut
                 row.Add(nameCell);
                 var type = Clip(Width(Label(s.Type, Muted, 12), TypeWidth));
                 type.style.paddingRight = 6; // keeps a gap before "Used by" when the type is cut
                 row.Add(type);
-                row.Add(Clip(Width(Label(hasLinks ? AutomationModel.Uses(a) : "not used", hasLinks ? Text : Muted, 12), UsesWidth)));
+                row.Add(Clip(Width(Label(hasLinks ? AutomationModel.Uses(a) : UiParts.T("SettlementStats.UiNotUsed"), hasLinks ? Text : Muted, 12), UsesWidth)));
                 var count = Width(Label(hasLinks ? a.Links.Count.ToString() : "-", hasLinks ? Text : Muted, 12), CountWidth);
                 count.style.unityTextAlign = TextAnchor.MiddleRight;
                 row.Add(count);
                 // Row actions stay muted until the pointer is on the row.
-                var go = Action("go to", () => _tab.GoTo(automator, s.Name));
-                var copy = Action("copy", () => _tab.Copy(s));
+                var go = Action(UiParts.T("SettlementStats.UiGoTo"), () => _tab.GoTo(automator, s.Name));
+                var copy = Action(UiParts.T("SettlementStats.UiCopy"), () => _tab.Copy(s));
                 row.Add(go);
                 row.Add(copy);
                 row.RegisterCallback<PointerEnterEvent>(_ => { go.style.color = Link; copy.style.color = Link; name.text = "<u>" + name.text + "</u>"; });
@@ -749,8 +972,8 @@ namespace TimberbornAutomationOrganizer
                 if (move)
                 {
                     var all = Row();
-                    all.Add(Clickable(Label("tick all", Link, 11), () => _tab.PickAll(a, true)));
-                    var none = Label("tick none", Link, 11);
+                    all.Add(Clickable(Label(UiParts.T("SettlementStats.UiTickAll"), Link, 11), () => _tab.PickAll(a, true)));
+                    var none = Label(UiParts.T("SettlementStats.UiTickNone"), Link, 11);
                     none.style.marginLeft = 10;
                     all.Add(Clickable(none, () => _tab.PickAll(a, false)));
                     list.Add(all);
@@ -762,7 +985,7 @@ namespace TimberbornAutomationOrganizer
                     bool picked = _tab._picked.Contains(l.Key);
                     var row = Row();
                     if (move) row.Add(Width(Label(picked ? "[x]" : "[ ]", picked ? Picked : Muted, 12), 24));
-                    var label = Label(l.ReceiverAutomation.HasValue ? (l.Name ?? l.Building) + " (automation)" : l.Building, Text, 12);
+                    var label = Label(l.ReceiverAutomation.HasValue ? UiParts.T("SettlementStats.UiAutomationLink", l.Name ?? l.Building) : l.Building, Text, 12);
                     row.Add(Clip(Width(label, NameWidth + TypeWidth - 30)));
                     row.Add(Label(l.District ?? string.Empty, Muted, 11));
                     var key = l.Key;
@@ -776,7 +999,7 @@ namespace TimberbornAutomationOrganizer
                     list.Add(row);
                 }
                 if (a.Links.Count > shown)
-                    list.Add(Label("+ " + (a.Links.Count - shown) + " more" + (move ? " (tick all still ticks them)" : string.Empty), Muted, 11));
+                    list.Add(Label(move ? UiParts.T("SettlementStats.UiMoreLinksMove", a.Links.Count - shown) : UiParts.T("SettlementStats.UiMoreItems", a.Links.Count - shown), Muted, 11));
             }
 
         }

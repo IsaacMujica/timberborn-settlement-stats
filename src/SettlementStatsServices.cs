@@ -25,6 +25,9 @@ namespace TimberbornSettlementStats
             Features.Snapshot();
             Bind<SettlementStatsServices>().AsSingleton();
             Bind<TabBarFit>().AsSingleton();
+#if STATE_CHANGE_PROBE
+            Bind<AutomationHealthProbeReset>().AsSingleton();
+#endif
             if (Features.On(Feature.GoodFlow))
             {
                 Bind<GoodFlowTab>().AsSingleton();
@@ -35,12 +38,19 @@ namespace TimberbornSettlementStats
                 Bind<PowerStatsTab>().AsSingleton();
                 MultiBind<BatchControlModule>().ToProvider<PowerStatsModuleProvider>().AsSingleton();
             }
-            if (Features.On(Feature.Automations) && !ModLoaded("TimberbornAutomationOrganizer", "Automation Organizer", "Automations"))
+            if (Features.On(Feature.Automations) && !ModLoaded("TimberbornAutomationOrganizer", "Better Automations", null))
             {
                 Bind<TimberbornAutomationOrganizer.AutomationIndex>().AsSingleton();
                 Bind<TimberbornAutomationOrganizer.CopyAndTake>().AsSingleton();
                 Bind<TimberbornAutomationOrganizer.AutomationOrganizerTab>().AsSingleton();
                 Bind<TimberbornAutomationOrganizer.AutomationTagsFragment>().AsSingleton();
+                if (Features.On(Feature.AutomationHealth))
+                {
+                    Bind<TimberbornAutomationOrganizer.AutomationHealthStore>().AsSingleton();
+                    Bind<TimberbornAutomationOrganizer.LostInputStatus>().AsTransient();
+                    MultiBind<Timberborn.TemplateInstantiation.TemplateModule>().ToProvider(TimberbornAutomationOrganizer.LostInputStatus.Templates).AsSingleton();
+                }
+                if (Features.On(Feature.AutomationHealth) && Features.On(Feature.SignalHistory)) Bind<TimberbornAutomationOrganizer.SignalHistoryService>().AsSingleton();
                 MultiBind<Timberborn.EntityPanelSystem.EntityPanelModule>().ToProvider<TimberbornAutomationOrganizer.AutomationPanelModuleProvider>().AsSingleton();
                 MultiBind<BatchControlModule>().ToProvider<TimberbornAutomationOrganizer.AutomationOrganizerModuleProvider>().AsSingleton();
             }
@@ -53,14 +63,14 @@ namespace TimberbornSettlementStats
             OptionalModSettings.Install(Install);
         }
 
-        // An old separate mod (Power Stats, Automation Organizer) adds the same tab with the same order:
+        // A separate mod (old Power Stats, or Better Automations) adds the same tab with the same order:
         // two would crash the window (orders are Dictionary keys), so its tab wins until it is turned off.
         private static bool ModLoaded(string assembly, string mod, string part)
         {
             foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
             {
                 if (loaded.GetName().Name != assembly) continue;
-                UnityEngine.Debug.LogWarning(SettlementStatsModStarter.LogPrefix + "The separate " + mod + " mod is loaded; its tab is used. Turn it off: Settlement Stats now includes " + part + ".");
+                UnityEngine.Debug.LogWarning(SettlementStatsModStarter.LogPrefix + "The separate " + mod + " mod is loaded; its tab is used" + (part == null ? " and ours is hidden." : ". Turn it off: Settlement Stats now includes " + part + "."));
                 return true;
             }
             return false;
@@ -188,7 +198,7 @@ namespace TimberbornSettlementStats
             // tells Better Statistics that this version steps aside on the game's tabs
             // (id must be "SettlementStats"; a set without tabs shows no switch).
             if (BetterStatisticsLink.Version >= 2)
-                BetterStatisticsLink.AddFilterSet("SettlementStats", "Settlement Stats", tab => false, tab => null, on => { });
+                BetterStatisticsLink.AddFilterSet("SettlementStats", "Better Settlement Stats", tab => false, tab => null, on => { });
         }
 
         public void Unload()
@@ -199,6 +209,8 @@ namespace TimberbornSettlementStats
             PopulationTabFilter.Reset();
             CharacterListFilter.Reset();
             FilterHandoff.Reset();
+            TimberbornAutomationOrganizer.LostInputs.Reset();
+            TimberbornAutomationOrganizer.SignalHistory.Reset();
             if (Instance == this) Instance = null;
         }
 

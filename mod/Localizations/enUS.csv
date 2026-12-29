@@ -44,9 +44,9 @@ SettlementStats.FlowSortCarried,carried,Good flow sort key
 SettlementStats.FlowSortProcessing,processing,Good flow sort key
 SettlementStats.FlowSort,Sort,Good flow sort label
 SettlementStats.CollapseSetting,Group +/- buttons,Mod setting name
-SettlementStats.CollapseSettingTooltip,"Whose +/- buttons collapse groups in the Manage settlement window when TImprove 4 UI is installed. Auto: TImprove 4 UI's. Settlement Stats: ours, and TImprove's are hidden there. TImprove 4 UI: TImprove's; without TImprove 4 UI ours are used anyway. Good flow always has ours.",Mod setting tooltip
+SettlementStats.CollapseSettingTooltip,"Whose +/- buttons collapse groups in the Manage settlement window when TImprove 4 UI is installed. Auto: TImprove 4 UI's. Better Settlement Stats: ours, and TImprove's are hidden there. TImprove 4 UI: TImprove's; without TImprove 4 UI ours are used anyway. Good flow always has ours.",Mod setting tooltip
 SettlementStats.CollapseAuto,Auto,Mod setting value
-SettlementStats.CollapseSettlementStats,Settlement Stats,Mod setting value
+SettlementStats.CollapseSettlementStats,Better Settlement Stats,Mod setting value
 SettlementStats.CollapseTImprove,TImprove 4 UI,Mod setting value
 SettlementStats.PopulationPlaceholder,Filter sections,Population search hint
 SettlementStats.PopulationSort,Sort,Population sort label
@@ -67,7 +67,7 @@ SettlementStats.CharacterSortName,name,Population list sort
 SettlementStats.CharacterSortAge,age,Population list sort
 SettlementStats.CharacterSortIssues,issues,Population list sort
 SettlementStats.PerfSetting,Log performance,Mod setting name
-SettlementStats.PerfSettingTooltip,"Every 10 seconds, write to Player.log how long Settlement Stats' own UI work took on the main thread (count, p50, p95, max in ms). Off by default.",Mod setting tooltip
+SettlementStats.PerfSettingTooltip,"Every 10 seconds, write to Player.log how long Better Settlement Stats' own UI work took on the main thread (count, p50, p95, max in ms). Off by default.",Mod setting tooltip
 PowerStats.Tab,Power stats,Tab name in the Manage settlement window
 KeyBinding.PowerStatsTab,Power stats tab,Key binding name
 SettlementStats.FeatureGoodsFilter,Goods statistics filter,Mod setting name
@@ -75,7 +75,7 @@ SettlementStats.FeatureGoodsFilterTooltip,"Text filter, good-group buttons and h
 SettlementStats.FeatureGoodFlow,Good flow tab,Mod setting name
 SettlementStats.FeatureGoodFlowTooltip,"The Good flow tab: which buildings hold, consume or supply each good. Applies the next time a save is loaded.",Mod setting tooltip
 SettlementStats.FeatureBuildingFilter,Building tabs filter and sort,Mod setting name
-SettlementStats.FeatureBuildingFilterTooltip,"Filter and sort bar on the building tabs, with Settlement Stats' +/- for their groups. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.FeatureBuildingFilterTooltip,"Filter and sort bar on the building tabs, with Better Settlement Stats' +/- for their groups. Applies the next time a save is loaded.",Mod setting tooltip
 SettlementStats.FeaturePopulation,Population filter and sort,Mod setting name
 SettlementStats.FeaturePopulationTooltip,"Search, filters, sort and group +/- on the Population tab. Applies the next time a save is loaded.",Mod setting tooltip
 SettlementStats.FeatureRecipeTooltips,Recipe tooltips,Mod setting name
@@ -85,8 +85,224 @@ SettlementStats.FeaturePowerTooltip,"The Power stats tab: production, demand, ba
 AutomationOrganizer.Tab,Automations,Tab name in the Manage settlement window
 KeyBinding.AutomationOrganizerTab,Automations tab,Key binding name
 SettlementStats.FeatureAutomations,Automations tab,Mod setting name
-SettlementStats.FeatureAutomationsTooltip,"The Automations tab (every automation grouped by what it measures, with move and copy) and the automation tags on building panels. Applies the next time a save is loaded. Turn off the separate Automation Organizer mod: while it is on, its own tab is used.",Mod setting tooltip
+SettlementStats.FeatureAutomationsTooltip,"The Automations tab (every automation grouped by what it measures, with move and copy) and the automation tags on building panels. Applies the next time a save is loaded. You can keep the separate Better Automations mod: while it is on, this tab hides itself and Better Automations does the work.",Mod setting tooltip
 SettlementStats.KnowledgeTab,Knowledge,Tab name in the Manage settlement window
 KeyBinding.KnowledgeStatsTab,Knowledge tab,Key binding name
 SettlementStats.FeatureKnowledge,Knowledge tab (Beaver Library),Mod setting name
 SettlementStats.FeatureKnowledgeTooltip,"The Knowledge tab: job levels, stats, Keystone beavers, Library study and school days from the Beaver Library mod. Shown only while Beaver Library is on. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.UiExpandAll,expand all,Settlement Stats UI text
+SettlementStats.UiCollapseAll,collapse all,Settlement Stats UI text
+SettlementStats.UiMovePickedTo,Move picked to,Settlement Stats UI text
+SettlementStats.UiCopyAndTake,Copy + take,Settlement Stats UI text
+SettlementStats.UiMoveHint,Open an automation with + and tick the buildings to move.,Settlement Stats UI text
+SettlementStats.UiCopyFailed,Copy failed. See Player.log.,Settlement Stats UI text
+SettlementStats.UiAutomationsLoadFailed,The Automations tab failed to load. See Player.log.,Settlement Stats UI text
+SettlementStats.UiTickFirst,Tick buildings first: open an automation with + and click its buildings.,Settlement Stats UI text
+SettlementStats.UiChooseDestination,Choose the automation to move them to in the dropdown.,Settlement Stats UI text
+SettlementStats.UiNothingToMove,"Nothing to move: {0} already use it, {1} would loop.",Settlement Stats UI text
+SettlementStats.UiOneSourceOnly,Tick buildings of one automation only: that automation is the one copied.,Settlement Stats UI text
+SettlementStats.UiPlaceCopy,Place the copy of “{0}”; Escape cancels and nothing moves.,Settlement Stats UI text
+SettlementStats.UiNoAutomations,"No automations yet. Build a sensor, counter, lever or relay first.",Settlement Stats UI text
+SettlementStats.UiAutomationColumn,Automation,Settlement Stats UI text
+SettlementStats.UiCopyTickFirst,Tick the buildings the copy should take first.,Settlement Stats UI text
+SettlementStats.UiCopyNoTool,This automation cannot be copied (the game offers no placement tool for it).,Settlement Stats UI text
+SettlementStats.UiCopyMoveFailed,"Copy placed, but the buildings could not be moved. See Player.log.",Settlement Stats UI text
+SettlementStats.UiCopyNotListed,"Copy placed, but it is not listed yet; move the buildings with Move.",Settlement Stats UI text
+SettlementStats.UiCopyNothingMoved,Copy placed. None of the ticked buildings still use “{0}”; nothing moved.,Settlement Stats UI text
+SettlementStats.UiCopyPlaced,Copy placed.,Settlement Stats UI text
+SettlementStats.UiGoodFlowLoadFailed,Good flow failed to load. See Player.log.,Settlement Stats UI text
+SettlementStats.UiNoMatchingGoods,No matching goods.,Settlement Stats UI text
+SettlementStats.UiPowerHelp,"Underlined blue text is clickable: a group opens to list its buildings, a building moves the camera to it.",Settlement Stats UI text
+SettlementStats.UiPowerLoadFailed,Power stats failed to load. See Player.log.,Settlement Stats UI text
+SettlementStats.UiNoNetworks,No power networks yet.,Settlement Stats UI text
+SettlementStats.UiStoredInBatteries,Stored in batteries,Settlement Stats UI text
+SettlementStats.UiNoBatteries,no batteries,Settlement Stats UI text
+SettlementStats.UiBatteriesLast,Batteries last,Settlement Stats UI text
+SettlementStats.UiNoDrain,no network is draining its batteries,Settlement Stats UI text
+SettlementStats.UiTimeNote,"Time at the current rate; wind, water flow and paused buildings change it. 1 day = {0} h, 1 wk = 7 days.",Settlement Stats UI text
+SettlementStats.UiDemandByType,Demand by type,Settlement Stats UI text
+SettlementStats.UiDemandByBuilding,Demand by building,Settlement Stats UI text
+SettlementStats.UiProductionByBuilding,Production by building,Settlement Stats UI text
+SettlementStats.UiStoredByBuilding,Stored by building,Settlement Stats UI text
+SettlementStats.UiNetworksHeading,Networks (click one to see only its buildings),Settlement Stats UI text
+SettlementStats.UiNoDistrict,no district,Settlement Stats UI text
+SettlementStats.UiKnowledgeApiMissing,Beaver Library's Knowledge statistics API v1 is missing.,Settlement Stats UI text
+SettlementStats.UiKnowledgeNoData,Beaver Library has no knowledge data yet.,Settlement Stats UI text
+SettlementStats.UiKnowledgeApiVersion,Beaver Library knowledge API version {0} is not supported (needs 1).,Settlement Stats UI text
+SettlementStats.UiNoJobYet,No job yet,Settlement Stats UI text
+SettlementStats.UiKnowledgeHeader,Beaver Library knowledge. Updates when working hours start or end.,Settlement Stats UI text
+SettlementStats.UiKnowledgeWaiting,Waiting for the first working-hours change after loading.,Settlement Stats UI text
+SettlementStats.UiKnowledgeLoadFailed,Knowledge statistics failed to load. See Player.log.,Settlement Stats UI text
+SettlementStats.UiKnowledgeCountNote,"All beavers count once, at their best job level. Per job: every beaver who has that job's level, former jobs included.",Settlement Stats UI text
+SettlementStats.UiAllBeavers,All beavers,Settlement Stats UI text
+SettlementStats.UiNoJobLevels,No job levels yet.,Settlement Stats UI text
+SettlementStats.UiBeaversWith,Beavers with,Settlement Stats UI text
+SettlementStats.Ui0Points,0 points,Settlement Stats UI text
+SettlementStats.Ui1Point,1 point,Settlement Stats UI text
+SettlementStats.Ui2Points,2 points,Settlement Stats UI text
+SettlementStats.Ui3Points,3 points,Settlement Stats UI text
+SettlementStats.UiKeystones,Keystone beavers (6 or more stat points): {0},Settlement Stats UI text
+SettlementStats.UiStudySection,"Study and school, last {0} days",Settlement Stats UI text
+SettlementStats.UiStudyNote,Booked when study is settled: a late settlement can add earlier hours to its day.,Settlement Stats UI text
+SettlementStats.UiStudyXp,Study XP,Settlement Stats UI text
+SettlementStats.UiLibraryBooks,Library Books,Settlement Stats UI text
+SettlementStats.UiSchoolBooks,School Books,Settlement Stats UI text
+SettlementStats.UiKitsAtSchool,Kits at school,Settlement Stats UI text
+SettlementStats.UiBonusGrads,Bonus grads,Settlement Stats UI text
+SettlementStats.UiFreeHours,Free hours,Settlement Stats UI text
+SettlementStats.UiCopyNoPlacementTool,“{0}” cannot be copied (the game offers no placement tool for it).,Settlement Stats UI text
+SettlementStats.UiMove,Move,Settlement Stats UI text
+SettlementStats.UiClear,Clear,Settlement Stats UI text
+SettlementStats.UiMovePicked,Move {0} picked,Settlement Stats UI text
+SettlementStats.UiMovedTo,Moved {0} to “{1}”. Not saved.,Settlement Stats UI text
+SettlementStats.UiMovedToSkipped,"Moved {0} to “{1}”; {2} skipped (changed meanwhile, see Player.log).",Settlement Stats UI text
+SettlementStats.UiMoveMode,move,Settlement Stats UI text
+SettlementStats.UiMoveModeOn,move: on,Settlement Stats UI text
+SettlementStats.UiSection,Section,Settlement Stats UI text
+SettlementStats.UiSort,Sort,Settlement Stats UI text
+SettlementStats.UiAsc,asc,Settlement Stats UI text
+SettlementStats.UiDesc,desc,Settlement Stats UI text
+SettlementStats.UiUnfinishedName,{0} (unfinished),Settlement Stats UI text
+SettlementStats.UiNotUsed,not used,Settlement Stats UI text
+SettlementStats.UiGoTo,go to,Settlement Stats UI text
+SettlementStats.UiCopy,copy,Settlement Stats UI text
+SettlementStats.UiAutomationLink,{0} (automation),Settlement Stats UI text
+SettlementStats.UiTickAll,tick all,Settlement Stats UI text
+SettlementStats.UiTickNone,tick none,Settlement Stats UI text
+SettlementStats.UiMoreItems,+ {0} more,Settlement Stats UI text
+SettlementStats.UiMoreLinksMove,+ {0} more (tick all still ticks them),Settlement Stats UI text
+SettlementStats.UiGroupCountOne,{0} automation · {1} links,Settlement Stats UI text
+SettlementStats.UiGroupCountMany,{0} automations · {1} links,Settlement Stats UI text
+SettlementStats.UiType,Type,Settlement Stats UI text
+SettlementStats.UiUsedBy,Used by,Settlement Stats UI text
+SettlementStats.UiLinks,Links,Settlement Stats UI text
+SettlementStats.UiMovedToCopy,Moved {0} to the copy “{1}”. Not saved.,Settlement Stats UI text
+SettlementStats.UiMovedToCopySkipped,Moved {0} to the copy “{1}”; {2} skipped (see Player.log).,Settlement Stats UI text
+SettlementStats.UiSnapshotLine,"Day {0}, {1}:00 snapshot",Settlement Stats UI text
+SettlementStats.UiLevelsSection,Levels,Settlement Stats UI text
+SettlementStats.UiStatsSection,Stats,Settlement Stats UI text
+SettlementStats.UiAndMore,and {0} more,Settlement Stats UI text
+SettlementStats.UiDay,Day,Settlement Stats UI text
+SettlementStats.UiDayRow,Day {0},Settlement Stats UI text
+SettlementStats.UiAllDays,All days,Settlement Stats UI text
+SettlementStats.UiNowSection,Now,Settlement Stats UI text
+SettlementStats.UiNowSectionTip,What is happening in the town today.,Settlement Stats UI text
+SettlementStats.UiTodayBox,Today so far,Settlement Stats UI text
+SettlementStats.UiTodayBoxText,{0} books read · {1} kits at school,Settlement Stats UI text
+SettlementStats.UiTodayBoxTip,What the town learned since this day began.,Settlement Stats UI text
+SettlementStats.UiExpertiseBox,Town expertise,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxText,{0} beavers · {1} Masters · {2} Grandmasters,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxTip,"Each beaver counts once, at their best job level.",Settlement Stats UI text
+SettlementStats.UiKeystoneBox,Keystone beavers,Settlement Stats UI text
+SettlementStats.UiKeystoneNone,None yet,Settlement Stats UI text
+SettlementStats.UiKeystoneBoxTip,Beavers with 6 or more stat points.,Settlement Stats UI text
+SettlementStats.UiJobsSection,Jobs,Settlement Stats UI text
+SettlementStats.UiJobsSectionTip,"Beavers with a level in each job, and how far they got.",Settlement Stats UI text
+SettlementStats.UiJobsBeavers,Beavers,Settlement Stats UI text
+SettlementStats.UiJobsBeaversTip,Beavers with a level in this job.,Settlement Stats UI text
+SettlementStats.UiJobsLevels,Levels,Settlement Stats UI text
+SettlementStats.UiJobsLevelsTip,"How many of them are in each level band, coloured as in the legend.",Settlement Stats UI text
+SettlementStats.UiJobsBest,Best,Settlement Stats UI text
+SettlementStats.UiJobsBestTip,The highest band anyone has reached in this job.,Settlement Stats UI text
+SettlementStats.UiJobsFormerNote,"Per job, beavers who had that job before are counted too.",Settlement Stats UI text
+SettlementStats.UiBandNovice,Novice,Settlement Stats UI text
+SettlementStats.UiBandApprentice,Apprentice,Settlement Stats UI text
+SettlementStats.UiBandJourneyman,Journeyman,Settlement Stats UI text
+SettlementStats.UiBandMaster,Master,Settlement Stats UI text
+SettlementStats.UiBandGrandmaster,Grandmaster,Settlement Stats UI text
+SettlementStats.UiStatsSectionTip,Stat points beavers got from school.,Settlement Stats UI text
+SettlementStats.UiStatIntelligence,Intelligence,Settlement Stats UI text
+SettlementStats.UiStatStrength,Strength,Settlement Stats UI text
+SettlementStats.UiStatStamina,Stamina,Settlement Stats UI text
+SettlementStats.UiStatLine,{0}: {1} beavers have points (1 point: {2} · 2 points: {3} · 3 points: {4}).,Settlement Stats UI text
+SettlementStats.UiStatNone,{0}: no beaver has points yet.,Settlement Stats UI text
+SettlementStats.UiDaysSection,Last {0} days,Settlement Stats UI text
+SettlementStats.UiDaysSectionTip,"Study and school per day, newest first.",Settlement Stats UI text
+SettlementStats.UiDaysBooks,Books read,Settlement Stats UI text
+SettlementStats.UiDaysBooksTip,Books read in Libraries and schools.,Settlement Stats UI text
+SettlementStats.UiStudyXpTip,Job experience gained by reading.,Settlement Stats UI text
+SettlementStats.UiKitsAtSchoolTip,Kits who had a school day.,Settlement Stats UI text
+SettlementStats.UiDaysBonus,Graduated with bonus,Settlement Stats UI text
+SettlementStats.UiDaysBonusTip,Kits who grew up with stat points from school.,Settlement Stats UI text
+SettlementStats.UiDaysHoursSaved,Work hours saved,Settlement Stats UI text
+SettlementStats.UiDaysHoursSavedTip,Working hours saved by faster work from job levels.,Settlement Stats UI text
+SettlementStats.UiTodaySoFar,Today (so far),Settlement Stats UI text
+SettlementStats.UiNetworkLabel,Network:,Settlement Stats UI text
+SettlementStats.UiNetworkTitle,Network {0},Settlement Stats UI text
+SettlementStats.UiOnePowerNetwork,1 power network,Settlement Stats UI text
+SettlementStats.UiAllPowerNetworks,All {0} power networks,Settlement Stats UI text
+SettlementStats.UiProduced,Produced,Settlement Stats UI text
+SettlementStats.UiDemand,Demand,Settlement Stats UI text
+SettlementStats.UiSurplus,Surplus,Settlement Stats UI text
+SettlementStats.UiDeficit,Deficit,Settlement Stats UI text
+SettlementStats.UiStatus,Status,Settlement Stats UI text
+SettlementStats.UiChargeDetail,"{0} / {1} hph ({2}%), {3} batteries",Settlement Stats UI text
+SettlementStats.UiFirstToRunOut,{0} (first to run out: {1}),Settlement Stats UI text
+SettlementStats.UiActiveCount,({0} active),Settlement Stats UI text
+SettlementStats.UiNotDrawingPower,(not drawing power),Settlement Stats UI text
+SettlementStats.UiMoreMembers,+ {0} more; pick one network to narrow the list,Settlement Stats UI text
+SettlementStats.UiGoodFlowTotals,in buildings {0}/{1} · stockpiled {2} · carried {3} · processing {4},Settlement Stats UI text
+SettlementStats.UiIncoming,{0}/{1} (+{2} incoming),Settlement Stats UI text
+SettlementStats.UiGroupCaption,Group,Settlement Stats UI text
+SettlementStats.UiRunBy,Run by {0}:,Settlement Stats UI text
+SettlementStats.FeatureAutomationHealth,Automation health,Mod setting name
+SettlementStats.FeatureAutomationHealthTooltip,"Warnings in the Automations tab: lost inputs, logic missing an input, loops, errors and unused automations, with a Why? view. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.UiHealthHeading,"Automation health: {0} warnings, {1} tips, {2} info",Settlement Stats UI text
+SettlementStats.UiHealthOk,Automation health: no problems found.,Settlement Stats UI text
+SettlementStats.UiHealthLost,"{0}: lost its input from “{1}” (deleted)",Settlement Stats UI text
+SettlementStats.UiHealthMissing,"{0}: missing {1} input(s)",Settlement Stats UI text
+SettlementStats.UiHealthLoop,{0}: loop or blocked circuit,Settlement Stats UI text
+SettlementStats.UiHealthError,{0}: signal in Error,Settlement Stats UI text
+SettlementStats.UiHealthUnused,{0}: not used by any building,Settlement Stats UI text
+SettlementStats.UiWhy,why?,Settlement Stats UI text
+SettlementStats.UiDismiss,dismiss,Settlement Stats UI text
+SettlementStats.UiWhyHeading,"Why {0} is {1}:",Settlement Stats UI text
+SettlementStats.UiWhyNoInput,{0} has no input.,Settlement Stats UI text
+SettlementStats.UiLoopMark," (loop)",Settlement Stats UI text
+SettlementStats.UiStateOn,On,Settlement Stats UI text
+SettlementStats.UiStateOff,Off,Settlement Stats UI text
+SettlementStats.UiStateError,Error,Settlement Stats UI text
+SettlementStats.FeatureSignalHistory,Signal history,Mod setting name
+SettlementStats.FeatureSignalHistoryTooltip,"Keeps the last 8 state changes of each automation for the Why? view and the noisy-signal tip. Off by default until its speed cost is measured. Applies the next time a save is loaded.",Mod setting tooltip
+SettlementStats.UiHealthNoisy,"{0}: changed {1} times in the last hour; a Memory in Set-Reset mode with two thresholds steadies it",Settlement Stats UI text
+SettlementStats.UiWhyHistory,Last changes:,Settlement Stats UI text
+SettlementStats.UiWhyHistoryLine,"Day {0}, {1}:{2} → {3}",Settlement Stats UI text
+SettlementStats.UiWhyNoHistory,No changes recorded since loading.,Settlement Stats UI text
+SettlementStats.UiLearningBox,Learning now,Settlement Stats UI text
+SettlementStats.UiLearningBoxText,{0} reading in Libraries ({1} seats in use) · {2} kits at school,Settlement Stats UI text
+SettlementStats.UiLearningBoxTip,Read live: who is studying right now.,Settlement Stats UI text
+SettlementStats.UiExpertiseBoxText12,Average level {0} · {1} Masters · {2} Grandmasters,Settlement Stats UI text
+SettlementStats.UiJobsWorkersNow,Workers now,Settlement Stats UI text
+SettlementStats.UiJobsWorkersNowTip,Beavers who have this job now.,Settlement Stats UI text
+SettlementStats.UiJobsAvg,Avg level,Settlement Stats UI text
+SettlementStats.UiJobsAvgTip,"Each level makes the job 2% faster, when the clock-off switch is on.",Settlement Stats UI text
+SettlementStats.UiShowFormer,Show former jobs,Settlement Stats UI text
+SettlementStats.UiShowFormerTip,Also count beavers who had a job before.,Settlement Stats UI text
+SettlementStats.UiJobsCurrentNote,Only beavers who have the job now.,Settlement Stats UI text
+SettlementStats.UiSchoolsSection,Schools,Settlement Stats UI text
+SettlementStats.UiSchoolsSectionTip,"Each school building, read live.",Settlement Stats UI text
+SettlementStats.UiNoSchools,No schools yet.,Settlement Stats UI text
+SettlementStats.UiSchool,School,Settlement Stats UI text
+SettlementStats.UiSchoolKits,Kits/seats,Settlement Stats UI text
+SettlementStats.UiSchoolKitsTip,"Kits at school now, and seats.",Settlement Stats UI text
+SettlementStats.UiSchoolTeachers,Teachers,Settlement Stats UI text
+SettlementStats.UiSchoolTeachersTip,"Teachers present, and teachers needed.",Settlement Stats UI text
+SettlementStats.UiSchoolWings,Wings,Settlement Stats UI text
+SettlementStats.UiSchoolWingsTip,"Wings on the ground floor, and upper floors.",Settlement Stats UI text
+SettlementStats.UiSchoolBooks12,Books,Settlement Stats UI text
+SettlementStats.UiSchoolBooks12Tip,Books or Manuals in stock.,Settlement Stats UI text
+SettlementStats.UiSchoolPower,Power,Settlement Stats UI text
+SettlementStats.UiSchoolPowerTip,Whether the school has power; – when it needs none.,Settlement Stats UI text
+SettlementStats.UiYes,Yes,Settlement Stats UI text
+SettlementStats.UiNo,No,Settlement Stats UI text
+SettlementStats.UiSchoolNoTeacher,no teacher,Settlement Stats UI text
+SettlementStats.UiSchoolNoBooks,no books,Settlement Stats UI text
+SettlementStats.UiSchoolNoPower,no power,Settlement Stats UI text
+SettlementStats.UiKitsByDays,Kits by school days:,Settlement Stats UI text
+SettlementStats.UiKitsDays,{0} d: {1},Settlement Stats UI text
+SettlementStats.UiKitsDaysLast,{0} d (graduating): {1},Settlement Stats UI text
+SettlementStats.UiStatEffect,Bonus {0}/{1}/{2}% for 1/2/3 points.,Settlement Stats UI text
+SettlementStats.UiStatOff,(no effect: the switch is off),Settlement Stats UI text
+SettlementStats.UiDaysNote12,A day's numbers are added when its working hours end.,Settlement Stats UI text
+SettlementStats.StatusLostInput,"Lost automation input: the automation that controlled this was deleted. Choose a new input, or dismiss the warning in the Automations tab.",Status on a building whose automation input was deleted
+SettlementStats.StatusLostInputShort,Lost automation input,Short status text
